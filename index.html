@@ -117,12 +117,24 @@ body.dk .base{filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.75)}
 .sgrid b{display:block;font-family:'Fraunces',Georgia,serif;font-size:20px}
 .sgrid span{font-size:11px;color:var(--mut)}
 #sumroute svg{display:block;width:100%;height:auto;margin-top:10px;border-radius:16px}
+.lnk{background:none;color:var(--pu);text-decoration:underline;font:inherit;padding:0}
+.wx{font-size:12px;color:var(--mut);text-align:center;margin-top:4px;min-height:14px}
+.rpill{position:absolute;z-index:520;bottom:calc(210px + env(safe-area-inset-bottom,0px));left:12px;background:var(--card);border-radius:999px;padding:7px 7px 7px 14px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;color:var(--tx)}
+.rpill button{width:26px;height:26px;border-radius:50%;background:var(--bd);color:var(--tx)}
+.legal{font-size:14px;line-height:1.55;margin-top:8px}
+.legal h3{margin-top:14px;font-size:15px}
+.legal p,.legal li{color:var(--mut);margin-top:6px}
+.legal ul{padding-left:18px}
+.bigpct{font-family:'Fraunces',Georgia,serif;font-size:56px;font-weight:700;text-align:center;margin-top:8px}
+.bar2{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar2 i{display:block;height:100%;background:#6c4bd6}
 .acct{background:var(--bd);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:14px;line-height:1.45}
 .amsg{color:#e5484d;font-size:14px;line-height:1.4;min-height:18px;margin-top:10px}
 </style></head>
 <body>
 <div id="map"></div>
 <div class="tip" id="tip" hidden><span style="flex:1"><b>Add Unfog to your Home Screen.</b> Tap the Share button in Safari, then <b>Add to Home Screen</b>.</span><button id="tipx" aria-label="Dismiss">✕</button></div>
+<div class="rpill" id="rpill" hidden><span id="rtxt"></span><button id="rclr" aria-label="Clear route">✕</button></div>
 <button class="rkb" id="ranks" aria-label="Leaderboard">🏆</button>
 <button class="rkb goalb" id="goalb" aria-label="Daily goal"></button>
 <div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small><div class="xpb"><i id="xp"></i></div></div>
@@ -142,6 +154,7 @@ body.dk .base{filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.75)}
 <button class="ic" id="loc" aria-label="Find me">🎯</button>
 </div>
 <div id="status">Tap Start walk to begin clearing the fog.</div>
+<div class="wx" id="wx"></div>
 </div>
 
 <div class="sheet" id="pinsheet" hidden><div>
@@ -160,18 +173,21 @@ body.dk .base{filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.75)}
 <input id="apass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
 <div class="amsg" id="amsg" role="alert"></div>
 <button class="btn" id="asubmit">Create account</button>
+<button class="btn alt" id="aforgot">Forgot password?</button>
 <button class="btn alt" id="aswitch">I already have an account</button>
 <button class="btn alt" id="askip">Continue without an account</button>
+<p class="rkm" style="text-align:center">By continuing you agree to the <button class="lnk" data-legal="terms">Terms</button> and <button class="lnk" data-legal="privacy">Privacy Policy</button>.</p>
 </div></div>
 
 <div class="sheet" id="rksheet" hidden><div>
 <h2>Ranks</h2>
 <div class="seg" id="rkper"><button data-per="wk">This week</button><button data-per="mo">This month</button><button data-per="all">All time</button></div>
-<div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="st">My state</button><button data-sc="fr">Friends</button></div>
+<div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="st">My state</button><button data-sc="fr">Friends</button><button data-sc="tm">Team</button></div>
 <div class="seg" id="rkmet"><button data-met="mi">Miles</button><button data-met="bl">Blocks</button></div>
 <p class="rkm" id="rkinfo"></p>
 <div id="rklist"></div>
 <div id="rkx"></div>
+<p class="rkm">Others see only your display name, state, and totals. Your location and routes are never shared.</p>
 <button class="btn alt" id="rkclose">Close</button>
 </div></div>
 
@@ -202,9 +218,20 @@ body.dk .base{filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.75)}
 <h2>Streak and badges</h2><div id="bdg"></div>
 <h2 style="margin-top:22px">Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
+<h2 style="margin-top:22px">Discoveries</h2><div id="dlist"></div>
+<h2 style="margin-top:22px">Explore</h2>
+<button class="btn alt" id="nbopen">Neighborhood progress</button>
+<p class="rkm">Suggest a walk through blocks you haven't unlocked</p>
+<div class="seg" id="rtseg"><button data-rt="20">20 min</button><button data-rt="30">30 min</button><button data-rt="60">60 min</button></div>
+<button class="btn alt" id="mapshare">Share my map</button>
 <h2 style="margin-top:22px">Map style</h2>
 <div class="seg" id="mapseg"><button data-mp="light">Light</button><button data-mp="dark">Dark</button><button data-mp="auto">Auto</button></div>
 <button class="btn alt" id="retut" style="margin-top:14px">Replay tutorial</button>
+<h2 style="margin-top:22px">Privacy and safety</h2>
+<button class="btn alt" id="hidebtn"></button>
+<button class="btn alt" id="blkopen">Blocked users</button>
+<button class="btn alt" data-legal="privacy">Privacy policy</button>
+<button class="btn alt" data-legal="terms">Terms of use</button>
 <h2 style="margin-top:22px">Account</h2><div id="acct" class="acct"></div>
 <button class="btn alt" id="esv">Edit survey</button>
 <button class="btn alt" id="chg">Edit character</button>
@@ -231,6 +258,37 @@ body.dk .base{filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.75)}
 <button class="btn alt" id="sskip">Skip for now</button>
 </div></div>
 
+<div class="sheet" id="legalsheet" hidden><div>
+<h2 id="legtitle"></h2><div class="legal" id="legbody"></div>
+<button class="btn alt" id="legclose">Close</button>
+</div></div>
+
+<div class="sheet" id="usheet" hidden><div>
+<h2 id="utitle"></h2>
+<button class="btn alt" id="ureport">Report</button>
+<div class="seg" id="ureasons" hidden><button data-rs="Offensive name">Offensive name</button><button data-rs="Cheating">Cheating</button><button data-rs="Other">Other</button></div>
+<button class="btn alt" id="ublock">Block</button>
+<p class="rkm" id="umsg" role="alert"></p>
+<button class="btn alt" id="uclose">Close</button>
+</div></div>
+
+<div class="sheet" id="blocksheet" hidden><div>
+<h2>Blocked users</h2><div id="blist"></div>
+<button class="btn alt" id="bclose">Close</button>
+</div></div>
+
+<div class="sheet" id="nbsheet" hidden><div>
+<h2>Neighborhood progress</h2><div id="nbbody"></div>
+<button class="btn alt" id="nbclose">Close</button>
+</div></div>
+
+<div class="sheet" id="pwsheet" hidden><div>
+<h2>Set a new password</h2>
+<input id="pw1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password">
+<div class="amsg" id="pwmsg" role="alert"></div>
+<button class="btn" id="pwsave">Save password</button>
+</div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -245,6 +303,7 @@ S.char=normChar(S.char);
 const SB_URL='https://alphujqxpkdigurlzjcg.supabase.co',SB_KEY='sb_publishable_J_El6ygpCW3dUhyarszEfA_BUSOR1gm';
 let sb=null,user=null,syncT=null,syncMsg='',canPush=false,am='up';
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+try{sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{$('#pwsheet').hidden=false},0)})}catch(e){}
 const save=()=>{try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}queueSync()};
 S.seen=S.seen||[];
 S.paths=S.paths||[];S.tc=S.tc||[];
@@ -347,7 +406,7 @@ function onFix(p){
   }
   const l0=lvl(),n=addTrail(la,lo);cur.nw+=n;if(n){pop('+1 block');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
   stat(n?n+' new blocks unlocked.':'GPS locked. Keep walking.');
-  checkBadges(true);save();renderStats();maybeRecommend();
+  checkFinds(pos);maybeLandmarks(pos);checkBadges(true);save();renderStats();maybeRecommend();
 }
 function gpsErr(){stopWalk(false);stat('Location is blocked. Allow location access for this site in your browser settings.')}
 
@@ -381,9 +440,9 @@ $('#loc').onclick=()=>{
 };
 
 /* Pins */
-const markers=[];
+const markers=[],fmk=[],lmk=[];
 function drawPins(){
-  markers.forEach(m=>m.remove());markers.length=0;
+  markers.forEach(m=>m.remove());markers.length=0;drawFound();
   S.pins.forEach(p=>markers.push(L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:'<div class="pinicon">'+EM[p.t]+'</div>',iconSize:[30,30]})}).addTo(map).bindPopup('<b>'+esc(p.n)+'</b><br>'+p.t)));
 }
 $('#pin').onclick=()=>{$('#pinsheet').hidden=false;$('#pname').focus()};
@@ -395,7 +454,7 @@ $('#psave').onclick=()=>{
   $('#pname').value='';$('#pinsheet').hidden=true;stat('Pinned '+n+'.');
 };
 function renderLists(){
-  checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
+  renderDisc();renderPriv();checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
   $('#bdg').innerHTML='<div class="acct">'+(st?'🔥 <b>'+st+'-day streak</b>'+(done?'':'. Walk today to keep it going.'):'Walk today to start a streak.')+'</div><div class="bgrid">'+BADGES.map(b=>'<div class="bd'+(S.bd.includes(b[0])?'':' off')+'"><i>'+b[1]+'</i>'+b[2]+'</div>').join('')+'</div>';
   $('#plist').innerHTML=S.pins.length?S.pins.map((p,i)=>`<div class="item"><span>${EM[p.t]} <b>${esc(p.n)}</b><small>${p.t}</small></span><button data-f="${i}">Show</button><button data-r="${i}">Remove</button></div>`).join(''):'<p style="color:var(--mut);margin-top:8px">No pins yet. Tap 📍 to save a spot.</p>';
   $('#wlist').innerHTML=S.walks.length?S.walks.map(w=>`<div class="item"><span><b>${w.d}</b><small>${w.mi.toFixed(2)} mi, ${Math.round(w.mn)} min, ${w.nw} new blocks</small></span></div>`).join(''):'<p style="color:var(--mut);margin-top:8px">No walks yet.</p>';
@@ -515,6 +574,9 @@ function mergeS(l,c){
   o.char=normChar(c.char)||normChar(l.char);
   o.prefs=c.prefs||l.prefs;
   o.st=l.st||c.st;
+  o.found=uniq((c.found||[]).concat(l.found||[]),f=>f.id);
+  o.nbh=Object.assign({},c.nbh||{});Object.keys(l.nbh||{}).forEach(k=>{o.nbh[k]=Math.max(o.nbh[k]||0,l.nbh[k])});
+  o.hide=l.hide!==undefined?l.hide:c.hide;
   o.tut=c.tut||l.tut;o.goal=l.goal||c.goal;
   if(c.today&&l.today)o.today=c.today.d>l.today.d?c.today:l.today.d>c.today.d?l.today:{d:c.today.d,mi:Math.max(c.today.mi,l.today.mi),done:!!(c.today.done||l.today.done)};
   else o.today=c.today||l.today;
@@ -554,7 +616,7 @@ function renderAuth(){
   const up=am==='up';
   $('#atitle').textContent=up?'Create your account':'Log in';
   $('#asub').textContent=up?'Save your walks, pins, and character to the cloud so they follow you to any phone.':'Welcome back. Log in to load your progress.';
-  $('#aname').hidden=!up;$('#asubmit').textContent=up?'Create account':'Log in';
+  $('#aforgot').hidden=up;$('#aname').hidden=!up;$('#asubmit').textContent=up?'Create account':'Log in';
   $('#aswitch').textContent=up?'I already have an account':'Create a new account';
   $('#apass').autocomplete=up?'new-password':'current-password';
 }
@@ -581,12 +643,23 @@ $('#asubmit').onclick=async()=>{
 };
 function renderAcct(){
   const a=$('#acct');
-  if(user)a.innerHTML='<div>Signed in as <b>'+esc(user.email||'')+'</b></div><div style="color:var(--mut);margin-top:4px">'+esc(syncMsg||'Your progress saves to the cloud.')+'</div><button class="btn alt" id="asout" style="margin-top:10px">Sign out</button>';
+  if(user)a.innerHTML='<div>Signed in as <b>'+esc(user.email||'')+'</b></div><div style="color:var(--mut);margin-top:4px">'+esc(syncMsg||'Your progress saves to the cloud.')+'</div><button class="btn alt" id="asout" style="margin-top:10px">Sign out</button><button class="btn alt" id="adel" style="margin-top:8px;color:#e5484d">Delete account</button>';
   else a.innerHTML='<div>You are using Unfog without an account. Your progress is saved only on this phone.</div><button class="btn" id="asin" style="margin-top:10px">Sign in or create account</button>';
 }
 $('#acct').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='asin'){$('#listsheet').hidden=true;openAuth('up')}
+  else if(b.id==='adel'){
+    if(!confirm('Delete your account? Your cloud data, ranks, and friends will be permanently removed.'))return;
+    if(!confirm('This cannot be undone. Delete everything?'))return;
+    b.disabled=true;
+    try{
+      const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;
+      try{await sb.auth.signOut()}catch(e){}
+      try{localStorage.removeItem('trailfog-real');localStorage.removeItem('unfog-guest')}catch(e){}
+      location.reload();
+    }catch(e){b.disabled=false;alert('Could not delete the account. Check your connection and try again.')}
+  }
   else if(b.id==='asout'){
     const ok=await pushNow();
     if(!ok&&!confirm('Your latest progress could not be saved to the cloud. Sign out anyway?'))return;
@@ -624,7 +697,7 @@ async function syncStats(){
     }
     const g=mgain(),wg=wgain();
     for(let i=0;i<4;i++){
-      const row={user_id:user.id,display_name:((user.user_metadata&&user.user_metadata.display_name)||'Walker').slice(0,20),state:S.st||null,miles:+S.mi.toFixed(3),blocks:S.tc.length,month:S.mb.m,month_miles:+g.mi.toFixed(3),month_blocks:g.bl,week:S.wb.w,week_miles:+wg.mi.toFixed(3),week_blocks:wg.bl,updated_at:new Date().toISOString(),friend_code:myCode||newCode()};
+      const row={user_id:user.id,display_name:((user.user_metadata&&user.user_metadata.display_name)||'Walker').slice(0,20),state:S.st||null,hidden:!!S.hide,miles:+S.mi.toFixed(3),blocks:S.tc.length,month:S.mb.m,month_miles:+g.mi.toFixed(3),month_blocks:g.bl,week:S.wb.w,week_miles:+wg.mi.toFixed(3),week_blocks:wg.bl,updated_at:new Date().toISOString(),friend_code:myCode||newCode()};
       const r=await sb.from('public_stats').upsert(row);
       if(!r.error){myCode=row.friend_code;return true}
       if(myCode||r.error.code!=='23505')throw r.error;
@@ -640,19 +713,22 @@ async function renderRanks(){
   X.innerHTML='';
   if(!user||!sb){I.textContent='';L.innerHTML='<p class="rkm">Create an account to join the leaderboards and add friends.</p><button class="btn" id="rkjoin">Create account</button>';return}
   I.textContent=rkPer==='wk'?'Weekly ranks reset in '+wkLeft()+' day'+(wkLeft()===1?'':'s')+' (Monday, midnight UTC).':rkPer==='mo'?'Monthly ranks reset in '+daysLeft()+' day'+(daysLeft()===1?'':'s')+' (month ends at midnight UTC).':'All-time totals.';
+  if(S.hide)I.textContent+=' You are hidden from public ranks.';
   L.innerHTML='<p class="rkm">Loading…</p>';
   try{
     await syncStats();if(tok!==rkTok)return;
+    if(rkSc==='tm'){await renderTeam(tok,L,X);return}
     const col=rkPer==='wk'?(rkMet==='mi'?'week_miles':'week_blocks'):rkPer==='mo'?(rkMet==='mi'?'month_miles':'month_blocks'):(rkMet==='mi'?'miles':'blocks');
     const fr=await sb.from('friends').select('friend_id').eq('user_id',user.id);
     if(fr.error)throw fr.error;
+    const bl=await sb.from('blocks').select('blocked_id').eq('user_id',user.id),bset=new Set((bl.data||[]).map(x=>x.blocked_id));
     const fset=new Set(fr.data.map(x=>x.friend_id)),ids=[user.id].concat(Array.from(fset));
     const stateOk=rkSc!=='st'||S.st;
-    const filt=q=>{q=q.eq('flagged',false);if(rkPer==='mo')q=q.eq('month',curMonth());if(rkPer==='wk')q=q.eq('week',weekKey());if(rkSc==='st')q=q.eq('state',S.st);if(rkSc==='fr')q=q.in('user_id',ids);else q=q.gt(col,0);return q};
+    const filt=q=>{q=q.eq('flagged',false).eq('hidden',false);if(rkPer==='mo')q=q.eq('month',curMonth());if(rkPer==='wk')q=q.eq('week',weekKey());if(rkSc==='st')q=q.eq('state',S.st);if(rkSc==='fr')q=q.in('user_id',ids);else q=q.gt(col,0);return q};
     let rows=[];
     if(stateOk){
       const r=await filt(sb.from('public_stats').select('user_id,display_name,state,miles,blocks,month_miles,month_blocks,week_miles,week_blocks')).order(col,{ascending:false}).limit(50);
-      if(r.error)throw r.error;rows=r.data;
+      if(r.error)throw r.error;rows=r.data.filter(x=>!bset.has(x.user_id));
     }
     if(tok!==rkTok)return;
     const fmt=v=>rkMet==='mi'?(+v).toFixed(1)+' mi':Math.round(+v)+' blocks';
@@ -670,7 +746,8 @@ async function renderRanks(){
       const me=x.user_id===user.id;
       let act='';
       if(!me){act=rkSc==='fr'?'<button class="rx" data-rm="'+x.user_id+'" aria-label="Remove friend">✕</button>':fset.has(x.user_id)?'<span class="rx" style="display:grid;place-items:center" aria-label="Friend">✓</span>':'<button class="rx" data-add="'+x.user_id+'" aria-label="Add friend">＋</button>'}
-      return '<div class="rr'+(me?' mine':'')+'"><span class="rn">'+(medal[i]||i+1)+'</span><span class="rnm">'+esc(x.display_name||'Walker')+(me?' (you)':'')+(x.state?'<small>'+esc(x.state)+'</small>':'')+'</span><span class="rv">'+fmt(x[col])+'</span>'+act+'</div>';
+      const more=me?'':'<button class="rx" data-u="'+x.user_id+'" data-n="'+esc(x.display_name||'Walker')+'" aria-label="More options">⋯</button>';
+      return '<div class="rr'+(me?' mine':'')+'"><span class="rn">'+(medal[i]||i+1)+'</span><span class="rnm">'+esc(x.display_name||'Walker')+(me?' (you)':'')+(x.state?'<small>'+esc(x.state)+'</small>':'')+'</span><span class="rv">'+fmt(x[col])+'</span>'+act+more+'</div>';
     }).join('');
     if(stateOk&&!rows.some(x=>x.user_id===user.id)){
       if(mine>0&&rkSc!=='fr'){
@@ -701,6 +778,20 @@ $('#rksheet').onclick=async e=>{
   else if(b.dataset.met){rkMet=b.dataset.met;renderRanks()}
   else if(b.id==='rkclose')$('#rksheet').hidden=true;
   else if(b.id==='rkjoin'){$('#rksheet').hidden=true;openAuth('up')}
+  else if(b.dataset.u){openUser(b.dataset.u,b.dataset.n)}
+  else if(b.id==='tmcreate'){
+    const n=$('#tmname').value.trim(),m=$('#tmmsg');
+    if(n.length<2)return m.textContent='Team name needs at least 2 characters.';
+    b.disabled=true;const r=await sb.rpc('create_team',{team_name:n});b.disabled=false;
+    if(r.error)m.textContent='Could not create the team. Try again.';else renderRanks();
+  }
+  else if(b.id==='tmjoin'){
+    const c=$('#tmcode').value.trim(),m=$('#tmmsg');
+    if(c.length<6)return m.textContent='Enter the 6-character team code.';
+    b.disabled=true;const r=await sb.rpc('join_team',{team_code:c});b.disabled=false;
+    if(r.error)m.textContent='No team has that code.';else renderRanks();
+  }
+  else if(b.id==='tmleave'){if(confirm('Leave this team?')){await sb.rpc('leave_team');renderRanks()}}
   else if(b.dataset.add){b.disabled=true;if(await addFriend(b.dataset.add))renderRanks();else b.disabled=false}
   else if(b.dataset.rm){b.disabled=true;const r=await sb.from('friends').delete().eq('user_id',user.id).eq('friend_id',b.dataset.rm);if(r.error)b.disabled=false;else renderRanks()}
   else if(b.id==='rkcopy'){try{await navigator.clipboard.writeText(myCode||'');b.textContent='Copied'}catch(x){b.textContent=myCode||''}}
@@ -747,7 +838,9 @@ const BADGES=[
  ['s3','🔥','3-day streak',()=>streak()>=3],
  ['s7','🔥','7-day streak',()=>streak()>=7],
  ['s30','🏆','30-day streak',()=>streak()>=30],
- ['pin5','📌','5 saved places',()=>S.pins.length>=5]
+ ['pin5','📌','5 saved places',()=>S.pins.length>=5],
+ ['dsc1','🔎','First discovery',()=>(S.found||[]).length>=1],
+ ['dsc10','🗝️','10 discoveries',()=>(S.found||[]).length>=10]
 ];
 function checkBadges(announce){
   S.bd=S.bd||[];let n=0;
@@ -850,19 +943,18 @@ function drawCard(w){
   g.fillStyle='#6f6a64';g.font='500 36px system-ui,sans-serif';g.fillText('Walk the streets. Clear the fog.',540,1250);
   return c;
 }
-async function shareWalk(){
-  if(!lastWalk)return;
-  const w=lastWalk,txt='I walked '+w.mi.toFixed(2)+' miles and unlocked '+w.nw+' new blocks on Unfog.',b=$('#sumshare');
+async function shareCanvas(c,txt,b){
   try{
-    const c=drawCard(w),blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],'unfog-walk.png',{type:'image/png'});
+    const blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],'unfog.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}
     if(navigator.share){await navigator.share({text:txt});return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unfog-walk.png';document.body.appendChild(a);a.click();a.remove();b.textContent='Image saved';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unfog.png';document.body.appendChild(a);a.click();a.remove();b.textContent='Image saved';
   }catch(e){
     if(e&&e.name==='AbortError')return;
     try{await navigator.clipboard.writeText(txt);b.textContent='Copied to clipboard'}catch(x){b.textContent='Could not share'}
   }
 }
+function shareWalk(){if(lastWalk)shareCanvas(drawCard(lastWalk),'I walked '+lastWalk.mi.toFixed(2)+' miles and unlocked '+lastWalk.nw+' new blocks on Unfog.',$('#sumshare'))}
 $('#sumshare').onclick=shareWalk;
 $('#sumdone').onclick=()=>$('#sumsheet').hidden=true;
 
@@ -876,6 +968,278 @@ function applyMap(){
 $('#mapseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('unfog-map',b.dataset.mp)}catch(x){}applyMap()};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyMap)}catch(e){}
 applyMap();renderGoal();
+
+/* ---------- Teams ---------- */
+async function renderTeam(tok,L,X){
+  const r=await sb.rpc('my_team');if(tok!==rkTok)return;if(r.error)throw r.error;
+  const rows=r.data||[],fmt=v=>rkMet==='mi'?(+v).toFixed(1)+' mi':Math.round(+v)+' blocks';
+  const val=x=>rkPer==='wk'?(x.week===weekKey()?(rkMet==='mi'?x.week_miles:x.week_blocks):0):rkPer==='mo'?(x.month===curMonth()?(rkMet==='mi'?x.month_miles:x.month_blocks):0):(rkMet==='mi'?x.miles:x.blocks);
+  const inp='width:100%;margin-top:10px;border:1.5px solid var(--bd);border-radius:12px;padding:13px;font-size:16px;background:transparent;color:var(--tx)';
+  let top='';
+  try{
+    const t=await sb.rpc('top_teams');if(tok!==rkTok)return;
+    if(!t.error&&t.data&&t.data.length)top='<h3 style="margin-top:18px;font-size:16px">Top teams '+(rkPer==='wk'?'this week':'this month')+'</h3>'+t.data.map((x,i)=>'<div class="rr"><span class="rn">'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span class="rnm">'+esc(x.team_name)+'<small>'+x.members+' member'+(+x.members===1?'':'s')+'</small></span><span class="rv">'+(+(rkPer==='wk'?x.week_miles:x.month_miles)).toFixed(1)+' mi</span></div>').join('');
+  }catch(e){}
+  if(!rows.length){
+    L.innerHTML='<p class="rkm">Join a team to compete together. Your team adds up everyone\'s miles.</p>';
+    X.innerHTML='<input id="tmname" placeholder="New team name" maxlength="24" style="'+inp+'"><button class="btn" id="tmcreate">Create team</button><input id="tmcode" placeholder="Or enter a team code" maxlength="6" autocapitalize="characters" style="'+inp+';text-transform:uppercase"><button class="btn alt" id="tmjoin">Join team</button><div class="rkm" id="tmmsg" role="alert"></div>'+top;
+    return;
+  }
+  rows.sort((a,b)=>val(b)-val(a));
+  const total=rows.reduce((s,x)=>s+(+val(x)),0),medal=['🥇','🥈','🥉'];
+  L.innerHTML='<div class="acct"><b>'+esc(rows[0].team_name)+'</b> · code <b style="letter-spacing:1px">'+esc(rows[0].team_code)+'</b><br>Team total: <b>'+fmt(total)+'</b></div>'+rows.map((x,i)=>{
+    const me=x.user_id===user.id;
+    return '<div class="rr'+(me?' mine':'')+'"><span class="rn">'+(medal[i]||i+1)+'</span><span class="rnm">'+esc(x.display_name||'Walker')+(me?' (you)':'')+'</span><span class="rv">'+fmt(val(x))+'</span></div>';
+  }).join('');
+  X.innerHTML='<p class="rkm">Share the code so friends can join your team.</p><button class="btn alt" id="tmleave">Leave team</button>'+top;
+}
+
+/* ---------- Report, block, hide ---------- */
+let uSel=null;
+function openUser(id,n){uSel={id,n};$('#utitle').textContent=n;$('#umsg').textContent='';$('#ureasons').hidden=true;$('#usheet').hidden=false}
+$('#usheet').onclick=async e=>{
+  const b=e.target.closest('button');if(!b||!uSel)return;const m=$('#umsg');
+  if(b.id==='uclose')$('#usheet').hidden=true;
+  else if(b.id==='ureport')$('#ureasons').hidden=!$('#ureasons').hidden;
+  else if(b.dataset.rs){
+    const r=await sb.from('reports').insert({reporter_id:user.id,target_id:uSel.id,reason:b.dataset.rs});
+    $('#ureasons').hidden=true;m.textContent=r.error?'Could not send the report. Try again.':'Thanks. We will review this report.';
+  }
+  else if(b.id==='ublock'){
+    const r=await sb.from('blocks').insert({user_id:user.id,blocked_id:uSel.id});
+    if(r.error&&r.error.code!=='23505')m.textContent='Could not block. Try again.';
+    else{$('#usheet').hidden=true;renderRanks()}
+  }
+};
+async function openBlocked(){
+  const L=$('#blist');L.innerHTML='<p class="rkm">Loading…</p>';$('#blocksheet').hidden=false;
+  try{
+    const b=await sb.from('blocks').select('blocked_id').eq('user_id',user.id);if(b.error)throw b.error;
+    if(!b.data.length){L.innerHTML='<p class="rkm">You have not blocked anyone.</p>';return}
+    const ids=b.data.map(x=>x.blocked_id),n=await sb.from('public_stats').select('user_id,display_name').in('user_id',ids),nm={};
+    (n.data||[]).forEach(x=>nm[x.user_id]=x.display_name);
+    L.innerHTML=ids.map(i=>'<div class="item"><span><b>'+esc(nm[i]||'Walker')+'</b></span><button data-ub="'+i+'">Unblock</button></div>').join('');
+  }catch(e){L.innerHTML='<p class="rkm">Could not load blocked users.</p>'}
+}
+$('#blkopen').onclick=()=>{if(!user||!sb){alert('Sign in to use block and report.');return}openBlocked()};
+$('#blocksheet').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bclose')$('#blocksheet').hidden=true;
+  else if(b.dataset.ub){b.disabled=true;await sb.from('blocks').delete().eq('user_id',user.id).eq('blocked_id',b.dataset.ub);openBlocked()}
+};
+function renderPriv(){$('#hidebtn').textContent=S.hide?'Show me on leaderboards (currently hidden)':'Hide me from leaderboards'}
+$('#hidebtn').onclick=async()=>{S.hide=!S.hide;save();renderPriv();if(user)await syncStats()};
+
+/* ---------- Legal ---------- */
+const LEGAL={
+privacy:['Privacy policy','<p>Draft. Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while you are using the app with Start walk on.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. You can hide yourself from leaderboards in the Privacy and safety section.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, and a walking-route service. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>'],
+terms:['Terms of use','<p>Draft. Last updated December 2026.</p><h3>Walk safely</h3><p>Pay attention to traffic and your surroundings. Do not look at your phone while crossing streets, and never use Unfog while driving. Stay out of private property and places that are closed or unsafe.</p><h3>Fair play</h3><p>Unfog counts walking and running only. Do not fake your location, use a vehicle, or use tools to inflate your stats. We may remove cheaters from leaderboards and withhold rewards.</p><h3>Your account and content</h3><p>Choose a display name that is not offensive or misleading. We may remove names or accounts that break these rules. You can report or block other users.</p><h3>Prizes</h3><p>Any prizes or contests will have their own official rules, which will be shared before they begin.</p><h3>No guarantees</h3><p>Unfog is provided as is. Location and map data can be inaccurate, and routes and suggestions may not be safe or open. You use the app at your own risk, and to the extent the law allows, we are not responsible for injuries or losses from using it.</p><h3>Changes</h3><p>We may update these terms. Continuing to use Unfog means you accept the new terms.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>']
+};
+function openLegal(k){$('#legtitle').textContent=LEGAL[k][0];$('#legbody').innerHTML=LEGAL[k][1];$('#legalsheet').hidden=false}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b)openLegal(b.dataset.legal)});
+$('#legclose').onclick=()=>$('#legalsheet').hidden=true;
+
+/* ---------- Password reset ---------- */
+$('#aforgot').onclick=async()=>{
+  const em=$('#aemail').value.trim(),m=t=>$('#amsg').textContent=t;
+  if(!em)return m('Enter your email above first.');
+  try{const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;m('If that email has an account, a reset link is on its way.')}
+  catch(e){m(e.message||'Could not send the email. Try again.')}
+};
+$('#pwsave').onclick=async()=>{
+  const pw=$('#pw1').value,m=$('#pwmsg');
+  if(pw.length<6)return m.textContent='Use a password with at least 6 characters.';
+  try{const r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;$('#pw1').value='';$('#pwsheet').hidden=true;pop('Password updated')}
+  catch(e){m.textContent=e.message||'Could not update the password.'}
+};
+
+/* ---------- Share my map ---------- */
+function mkProj(pts,W,H,pad){
+  let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;
+  pts.forEach(p=>{la0=Math.min(la0,p[0]);la1=Math.max(la1,p[0]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])});
+  const k=Math.cos((la0+la1)/2*Math.PI/180),w=Math.max((lo1-lo0)*k,1e-6),h=Math.max(la1-la0,1e-6),sc=Math.min((W-2*pad)/w,(H-2*pad)/h),ox=(W-w*sc)/2,oy=(H-h*sc)/2;
+  return p=>[ox+(p[1]-lo0)*k*sc,H-oy-(p[0]-la0)*sc];
+}
+function drawMapCard(){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,1080,1350);
+  g.textAlign='center';g.fillStyle='#000';g.font='700 110px Georgia,serif';g.fillText('Unfog',540,175);
+  g.fillStyle='#6f6a64';g.font='500 36px system-ui,sans-serif';g.fillText('My map',540,236);
+  g.fillStyle='#f1eee9';g.beginPath();if(g.roundRect)g.roundRect(90,280,900,700,40);else g.rect(90,280,900,700);g.fill();
+  const lastP=S.paths.length?S.paths[S.paths.length-1]:null,ref=lastP&&lastP.length?lastP[lastP.length-1]:null,use=[];
+  S.paths.forEach(p=>{if(p.length&&(!ref||hav(ref,p[0])<15000))use.push(p)});
+  const all=[];use.forEach(p=>p.forEach(q=>all.push(q)));
+  if(all.length>1){
+    const f=mkProj(all,900,700,60);
+    g.strokeStyle='#6c4bd6';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';
+    use.forEach(p=>{const step=Math.max(1,Math.floor(p.length/400));g.beginPath();for(let i=0;i<p.length;i+=step){const q=f(p[i]);if(i)g.lineTo(90+q[0],280+q[1]);else g.moveTo(90+q[0],280+q[1])}const q=f(p[p.length-1]);g.lineTo(90+q[0],280+q[1]);g.stroke()});
+  }
+  const stats=[[S.mi.toFixed(1),'miles'],[String(S.tc.length),'blocks'],['Lv '+lvl(),'level']];
+  stats.forEach((x,i)=>{const cx=240+i*300;g.fillStyle='#000';g.font='700 92px Georgia,serif';g.fillText(x[0],cx,1110);g.fillStyle='#6f6a64';g.font='500 34px system-ui,sans-serif';g.fillText(x[1],cx,1162)});
+  g.fillStyle='#6f6a64';g.font='500 36px system-ui,sans-serif';g.fillText('Walk the streets. Clear the fog.',540,1270);
+  return c;
+}
+$('#mapshare').onclick=()=>shareCanvas(drawMapCard(),'My Unfog map: '+S.mi.toFixed(1)+' miles and '+S.tc.length+' blocks unlocked.',$('#mapshare'));
+
+/* ---------- Neighborhood progress ---------- */
+const ck=(la,lo)=>Math.floor(la/TC)+','+Math.floor(lo/TC);
+const HW='residential|living_street|pedestrian|footway|path|unclassified|tertiary|secondary|primary|cycleway';
+async function nbCompute(la,lo){
+  let nm='This area',bb=null;
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat='+la+'&lon='+lo),j=await r.json(),a=j.address||{};
+    nm=a.neighbourhood||a.suburb||a.quarter||a.city_district||a.village||a.town||a.city||j.name||nm;
+    if(j.boundingbox)bb=j.boundingbox.map(Number);
+  }catch(e){}
+  if(!bb||bb.length<4||bb.some(isNaN)||(bb[1]-bb[0])>.05||(bb[3]-bb[2])>.07||(bb[1]-bb[0])<.002||(bb[3]-bb[2])<.002)bb=[la-.01,la+.01,lo-.013,lo+.013];
+  const q='[out:json][timeout:25];way["highway"~"^('+HW+')$"]["access"!~"^(private|no)$"]('+bb[0]+','+bb[2]+','+bb[1]+','+bb[3]+');out geom;';
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+  const j=await r.json(),tot=new Set();
+  (j.elements||[]).forEach(w=>{
+    const g=w.geometry||[];
+    for(let i=0;i<g.length;i++){
+      tot.add(ck(g[i].lat,g[i].lon));
+      if(i){const a=g[i-1],b=g[i],n=Math.ceil(hav([a.lat,a.lon],[b.lat,b.lon])/20);for(let k=1;k<n;k++)tot.add(ck(a.lat+(b.lat-a.lat)*k/n,a.lon+(b.lon-a.lon)*k/n))}
+    }
+  });
+  let got=0;tot.forEach(k=>{if(cells.has(k))got++});
+  return {name:nm,total:tot.size,got,pct:tot.size?got/tot.size*100:0};
+}
+async function openNb(){
+  const B=$('#nbbody');B.innerHTML='<p class="rkm">Checking your neighborhood…</p>';$('#nbsheet').hidden=false;
+  const c=pos||[map.getCenter().lat,map.getCenter().lng];
+  try{
+    const r=await nbCompute(c[0],c[1]);
+    if(!r.total){B.innerHTML='<p class="rkm">No walkable streets found here yet.</p>';return}
+    S.nbh=S.nbh||{};S.nbh[r.name]=Math.max(S.nbh[r.name]||0,+r.pct.toFixed(1));
+    const ks=Object.keys(S.nbh);if(ks.length>40)delete S.nbh[ks[0]];
+    save();
+    B.innerHTML='<p class="rkm" style="text-align:center">You are in <b>'+esc(r.name)+'</b></p><div class="bigpct">'+r.pct.toFixed(0)+'%</div><div class="bar2"><i style="width:'+Math.min(100,r.pct)+'%"></i></div><p class="rkm" style="text-align:center">'+r.got+' of '+r.total+' street blocks explored. Walk new streets to raise it.</p>'+
+      '<h3>Your neighborhoods</h3>'+Object.keys(S.nbh).sort((a,b)=>S.nbh[b]-S.nbh[a]).map(k=>'<div class="item"><span><b>'+esc(k)+'</b></span><span>'+Math.round(S.nbh[k])+'%</span></div>').join('');
+  }catch(e){B.innerHTML='<p class="rkm">Could not load neighborhood data. Check your connection and try again.</p>'}
+}
+$('#nbopen').onclick=()=>{$('#listsheet').hidden=true;openNb()};
+$('#nbclose').onclick=()=>$('#nbsheet').hidden=true;
+
+/* ---------- Discoveries ---------- */
+let LM=[],lmAt=null,lmT=0;
+async function fetchLandmarks(p){
+  lmAt=p.slice();lmT=Date.now();
+  const a='(around:1200,'+p[0].toFixed(5)+','+p[1].toFixed(5)+')';
+  const q='[out:json][timeout:20];(nwr'+a+'["tourism"~"^(attraction|viewpoint|artwork|museum|gallery)$"]["name"];nwr'+a+'["historic"]["name"];nwr'+a+'["amenity"="fountain"]["name"];);out center 60;';
+  try{
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}),j=await r.json();
+    LM=[];
+    (j.elements||[]).forEach(e=>{
+      const t=e.tags||{};if(!t.name)return;
+      const la=e.lat!==undefined?e.lat:e.center&&e.center.lat,lo=e.lon!==undefined?e.lon:e.center&&e.center.lon;
+      if(la===undefined||lo===undefined)return;
+      LM.push({id:e.type+e.id,n:t.name,la,lo});
+    });
+    drawLM();
+  }catch(e){}
+}
+function maybeLandmarks(p){if(!lmAt||hav(lmAt,p)>600||Date.now()-lmT>15*60000)fetchLandmarks(p)}
+function drawLM(){
+  lmk.forEach(m=>m.remove());lmk.length=0;S.found=S.found||[];
+  LM.forEach(l=>{
+    if(S.found.some(f=>f.id===l.id))return;
+    if(lmAt&&hav(lmAt,[l.la,l.lo])>700)return;
+    lmk.push(L.marker([l.la,l.lo],{icon:L.divIcon({className:'',html:'<div class="pinicon">❓</div>',iconSize:[30,30]})}).addTo(map).bindPopup('A hidden spot. Walk here to discover it.'));
+  });
+}
+function drawFound(){
+  fmk.forEach(m=>m.remove());fmk.length=0;
+  (S.found||[]).forEach(f=>fmk.push(L.marker([f.la,f.lo],{icon:L.divIcon({className:'',html:'<div class="pinicon">⭐</div>',iconSize:[30,30]})}).addTo(map).bindPopup('<b>'+esc(f.n)+'</b><br>Discovered '+esc(f.d||''))));
+}
+function checkFinds(p){
+  S.found=S.found||[];let n=0;
+  LM.forEach(l=>{
+    if(S.found.some(f=>f.id===l.id)||hav(p,[l.la,l.lo])>60)return;
+    S.found.push({id:l.id,n:l.n,la:l.la,lo:l.lo,d:ymd(new Date())});n++;
+    setTimeout(()=>pop('Discovered: '+(l.n.length>20?l.n.slice(0,19)+'…':l.n)),400+n*1600);
+  });
+  if(n){drawLM();drawFound()}
+}
+function renderDisc(){
+  const f=S.found||[];
+  $('#dlist').innerHTML=f.length?f.slice().reverse().map((x,i)=>'<div class="item"><span>⭐ <b>'+esc(x.n)+'</b><small>'+esc(x.d||'')+'</small></span><button data-fd="'+(f.length-1-i)+'">Show</button></div>').join(''):'<p class="rkm">Hidden spots show up as ❓ on the map while you walk. Walk to one to discover it.</p>';
+}
+$('#dlist').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.fd===undefined)return;const f=S.found[+b.dataset.fd];map.setView([f.la,f.lo],18);$('#listsheet').hidden=true};
+
+/* ---------- Suggested routes ---------- */
+let routeLine=null;
+function bearingPt(la,lo,deg,m){const r=deg*Math.PI/180;return [la+Math.cos(r)*m/111320,lo+Math.sin(r)*m/(111320*Math.cos(la*Math.PI/180))]}
+function unwalked(a,b){
+  const n=Math.max(1,Math.round(hav(a,b)/40));let u=0;
+  for(let i=0;i<=n;i++){if(!cells.has(ck(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)))u++}
+  return u;
+}
+function clearRoute(){if(routeLine){routeLine.remove();routeLine=null}$('#rpill').hidden=true}
+async function suggestRoute(min){
+  const p=pos||[map.getCenter().lat,map.getCenter().lng],d=(min/60*4828)/3.9,off=Math.random()*45;
+  let best=null;
+  for(let b=0;b<360;b+=45){
+    const A=bearingPt(p[0],p[1],b+off-30,d),B=bearingPt(p[0],p[1],b+off+30,d),s=unwalked(p,A)+unwalked(A,B)+unwalked(B,p)+Math.random()*2;
+    if(!best||s>best.s)best={s,A,B};
+  }
+  stat('Finding a '+min+' minute loop…');
+  try{
+    const url='https://routing.openstreetmap.de/routed-foot/route/v1/foot/'+[p,best.A,best.B,p].map(x=>x[1].toFixed(5)+','+x[0].toFixed(5)).join(';')+'?overview=full&geometries=geojson';
+    const r=await fetch(url),j=await r.json();
+    const rt=j.routes&&j.routes[0];if(!rt)throw new Error('no route');
+    clearRoute();
+    const pts=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
+    routeLine=L.polyline(pts,{color:'#6c4bd6',weight:5,dashArray:'2 10',lineCap:'round'}).addTo(map);
+    map.fitBounds(routeLine.getBounds?routeLine.getBounds():pts,{padding:[40,40]});
+    const mi=rt.distance/1609.34;
+    $('#rtxt').textContent='Loop: '+mi.toFixed(1)+' mi, about '+Math.round(rt.distance/80)+' min';$('#rpill').hidden=false;
+    stat('Follow the dotted line. It leads through blocks you have not unlocked.');
+  }catch(e){stat('Could not plan a route right now. Check your connection and try again.')}
+}
+$('#rtseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#listsheet').hidden=true;suggestRoute(+b.dataset.rt)};
+$('#rclr').onclick=clearRoute;
+
+/* ---------- Weather and daylight ---------- */
+function sunTimes(la,lo,date){
+  const rad=Math.PI/180,n=Math.round((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate(),12)-Date.UTC(2000,0,1,12))/864e5),js=n-lo/360;
+  const M=(357.5291+0.98560028*js)%360,Mr=M*rad,C=1.9148*Math.sin(Mr)+0.02*Math.sin(2*Mr)+0.0003*Math.sin(3*Mr),lam=((M+C+180+102.9372)%360)*rad;
+  const jt=2451545+js+0.0053*Math.sin(Mr)-0.0069*Math.sin(2*lam),dec=Math.asin(Math.sin(lam)*Math.sin(23.4397*rad)),cw=(Math.sin(-0.833*rad)-Math.sin(la*rad)*Math.sin(dec))/(Math.cos(la*rad)*Math.cos(dec));
+  if(cw>1||cw<-1)return null;
+  const w=Math.acos(cw)/rad,tm=j=>(j-2440587.5)*864e5;
+  return {rise:tm(jt-w/360),set:tm(jt+w/360)};
+}
+function fmtIn(ms){const m=Math.round(Math.abs(ms)/60000),h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+' min'}
+const WX=[[0,'☀️','Clear'],[2,'⛅','Partly cloudy'],[3,'☁️','Cloudy'],[48,'🌫️','Foggy'],[57,'🌦️','Drizzle'],[67,'🌧️','Rain'],[77,'❄️','Snow'],[82,'🌧️','Showers'],[86,'❄️','Snow showers'],[99,'⛈️','Storms']];
+function wxInfo(c){for(const x of WX)if(c<=x[0])return x;return WX[WX.length-1]}
+let wxT=0,wxD=null;
+function paintWx(){
+  const b=$('#wx');if(!b)return;
+  const c=pos||[map.getCenter().lat,map.getCenter().lng],now=Date.now(),s=sunTimes(c[0],c[1],new Date()),parts=[];
+  if(wxD){const w=wxInfo(wxD.code);parts.push(w[1]+' '+Math.round(wxD.t)+'°F')}
+  let warn='';
+  if(s){
+    if(now<s.rise-1800000){parts.push('Dark until sunrise');warn='Dark out. Stick to well-lit streets.'}
+    else if(now<s.set-3600000)parts.push('Sunset in '+fmtIn(s.set-now));
+    else if(now<s.set){parts.push('Sunset in '+fmtIn(s.set-now));warn='Daylight is fading.'}
+    else if(now<s.set+1800000){parts.push('Sunset '+fmtIn(now-s.set)+' ago');warn='It is getting dark. Stay on lit streets.'}
+    else{parts.push('After dark');warn='Dark out. Stick to well-lit streets.'}
+  }
+  if(wxD&&wxD.code>=95)warn='Storms nearby. Consider walking later.';
+  else if(wxD&&wxD.t<20)warn='Very cold. Bundle up.';
+  else if(wxD&&wxD.t>95)warn='Very hot. Bring water.';
+  b.textContent=parts.join(' · ')+(warn?'. '+warn:'');
+}
+async function loadWx(){
+  const c=pos||[map.getCenter().lat,map.getCenter().lng];wxT=Date.now();
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[0].toFixed(3)+'&longitude='+c[1].toFixed(3)+'&current=temperature_2m,weather_code&temperature_unit=fahrenheit'),j=await r.json();
+    if(j.current)wxD={t:j.current.temperature_2m,code:j.current.weather_code};
+  }catch(e){}
+  paintWx();
+}
+loadWx();
+setInterval(()=>{if(Date.now()-wxT>20*60000)loadWx();else paintWx()},60000);
 
 /* ---------- Install tip ---------- */
 (function(){
