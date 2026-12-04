@@ -47,21 +47,22 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,230,196,.6),0 0 16px #22e6c4}100%{box-shadow:0 0 0 18px rgba(34,230,196,0),0 0 16px #22e6c4}}
 @media(prefers-reduced-motion:reduce){.me{animation:none!important}.pop{animation:none!important}}
 
-.pc{position:relative;width:44px;height:60px}
-.pc svg{width:44px;height:60px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.pc{position:relative;width:34px;height:78px}
+.pc svg{width:100%;height:100%;overflow:visible;display:block}
 .pc.flip svg{transform:scaleX(-1)}
-.pc svg .l1,.pc svg .l2,.pc svg .a1,.pc svg .a2{transform-box:fill-box;transform-origin:50% 5%}
-.pc.walk{animation:bob .25s ease-in-out infinite alternate}
-.pc.walk .l1,.pc.walk .a2{animation:sw .5s ease-in-out infinite alternate}
-.pc.walk .l2,.pc.walk .a1{animation:sw .5s ease-in-out infinite alternate-reverse}
-@keyframes sw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-.ring{position:absolute;left:8px;bottom:0;width:28px;height:10px;border-radius:50%;background:rgba(108,75,214,.35);animation:ringp 1.6s infinite}
-@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(108,75,214,.5)}100%{box-shadow:0 0 0 14px rgba(108,75,214,0)}}
-.pc.prev{width:66px;height:90px}.pc.prev svg{width:66px;height:90px}
-.copts{display:flex;gap:12px;margin-top:14px}
-.copt{flex:1;background:var(--bd);color:var(--tx);border-radius:18px;padding:16px 8px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700}
-@media(prefers-reduced-motion:reduce){.pc.walk,.pc.walk *,.ring{animation:none!important}}
+.pc .lgA,.pc .lgB,.pc .arA,.pc .arB{transform-origin:0 0}
+.pc.walk{animation:bob .3s ease-in-out infinite alternate}
+.pc.walk .lgA,.pc.walk .arB{animation:sw2 .6s ease-in-out infinite alternate}
+.pc.walk .lgB,.pc.walk .arA{animation:sw2 .6s ease-in-out infinite alternate-reverse}
+.pc.run.walk .lgA,.pc.run.walk .arB,.pc.run.walk .lgB,.pc.run.walk .arA{animation-duration:.4s}
+@keyframes sw2{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+.pc.prev{width:68px;height:156px}
+.cprev{display:flex;justify-content:center;padding:14px 0;background:var(--bd);border-radius:16px;margin-top:12px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.sw button{width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.18)}
+.sw button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--tx)}
+@media(prefers-reduced-motion:reduce){.pc.walk,.pc.walk *{animation:none!important}}
 
 
 .sheet h3{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:18px;margin-top:18px}
@@ -112,14 +113,20 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <h2>Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
 <button class="btn alt" id="esv">Edit survey</button>
-<button class="btn alt" id="chg">Change character</button>
+<button class="btn alt" id="chg">Edit character</button>
 <button class="btn alt" id="lclose">Close</button>
 <button class="btn alt" id="reset" style="font-size:14px">Reset all progress</button>
 </div></div>
 
 <div class="sheet" id="charsheet" hidden><div>
-<h2>Choose your character</h2>
-<div class="copts" id="copts"></div>
+<h2>Create your character</h2>
+<div class="cprev"><div class="pc prev walk" id="cprev"></div></div>
+<h3>Style</h3><div class="chipsq" id="cstyle"></div>
+<h3>Skin tone</h3><div class="sw" id="cskin"></div>
+<h3>Hair</h3><div class="sw" id="chair"></div>
+<h3>Top</h3><div class="sw" id="ctop"></div>
+<h3>Bottoms</h3><div class="sw" id="cbot"></div>
+<button class="btn" id="csave">Save character</button>
 </div></div>
 
 <div class="sheet" id="survey" hidden><div>
@@ -137,6 +144,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const TC=.0005,TR=40,LS=.0015,LN=LS/Math.cos(39.74*Math.PI/180),CAL=95,EM={Food:'🍽️',Shops:'🛍️',Sights:'📍'};
 let S={paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('trailfog-real')||'{}'))}catch(e){}
+const DEF={style:'her',skin:'#f0c4a0',hair:'#4a2f23',top:'#d9577a',bottom:'#2d2a3a'};
+function normChar(x){if(x&&typeof x==='object'&&x.style)return Object.assign({},DEF,x);if(x==='boy')return Object.assign({},DEF,{style:'him',skin:'#c68b5f',hair:'#2b1b12',top:'#2f8f83',bottom:'#3b5b92'});if(x==='girl')return Object.assign({},DEF);return null}
+S.char=normChar(S.char);
 const save=()=>{try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}};
 S.seen=S.seen||[];
 S.paths=S.paths||[];S.tc=S.tc||[];
@@ -187,15 +197,27 @@ function renderStats(){
   $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks';$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(cells.size%25)/25*100+'%';
 }
 
-const SK='#f2c8a2';
-const FACE='<circle cx="22" cy="14" r="8" fill="'+SK+'"/><circle cx="26" cy="15" r="1.2" fill="#222"/><circle cx="20" cy="15" r="1.2" fill="#222"/>';
-const ARMS='<rect class="a1" x="11" y="23" width="4" height="13" rx="2" fill="'+SK+'"/><rect class="a2" x="29" y="23" width="4" height="13" rx="2" fill="'+SK+'"/>';
-const LEGS='<g class="l1"><rect x="16" y="36" width="5" height="17" rx="2.5" fill="'+SK+'"/><rect x="15" y="50" width="7" height="4" rx="2" fill="#fff"/></g><g class="l2"><rect x="23" y="36" width="5" height="17" rx="2.5" fill="'+SK+'"/><rect x="22" y="50" width="7" height="4" rx="2" fill="#fff"/></g>';
-const SPR={
- girl:'<svg viewBox="0 0 44 60" aria-hidden="true"><ellipse cx="22" cy="56" rx="10" ry="3" fill="rgba(0,0,0,.35)"/><ellipse cx="22" cy="14" rx="10" ry="11" fill="#3b2417"/><path d="M30 12 Q41 14 37 29 Q33 21 29 18Z" fill="#3b2417"/>'+LEGS+'<path d="M14 22 H30 L35 42 H9 Z" fill="#ff5fa2"/>'+ARMS+FACE+'<path d="M14 12 Q22 3 30 12 Q22 8 14 12Z" fill="#3b2417"/><circle cx="30" cy="11" r="3" fill="#ffd166"/></svg>',
- boy:'<svg viewBox="0 0 44 60" aria-hidden="true"><ellipse cx="22" cy="56" rx="10" ry="3" fill="rgba(0,0,0,.35)"/>'+LEGS+'<rect x="14" y="22" width="16" height="15" rx="4" fill="#22e6c4"/><rect x="14" y="33" width="16" height="7" rx="2" fill="#2d4a9c"/>'+ARMS+FACE+'<path d="M13 13 Q13 3 22 3 Q31 3 31 13 Q27 8 22 9 Q17 8 13 13Z" fill="#2b1b12"/></svg>'
-};
-const mkIcon=()=>L.divIcon({className:'',html:'<div class="pc"><div class="ring"></div>'+SPR[S.char||'girl']+'</div>',iconSize:[44,60],iconAnchor:[22,54]});
+function shade(h,f){const n=parseInt(h.slice(1),16),k=1-f;return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
+function fig(c){
+  const sk=c.skin,hr=c.hair,tp=c.top,td=shade(tp,.2),bt=c.bottom,st=c.style,run=st==='run';
+  const shoe=x=>'<rect x="'+x+'" y="59" width="18" height="9" rx="4" fill="#f4f4f4" stroke="#8a8a8a" stroke-width=".5"/>';
+  const leg=(cl,d,x)=>'<g transform="translate(0,98)"><g class="'+cl+'"><path d="'+d+'" fill="none" stroke="'+(run?sk:bt)+'" stroke-width="'+(run?10:11)+'" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(x)+'</g></g>';
+  const arm=(cl,d,hx,hy,col)=>'<g transform="translate(0,64)"><g class="'+cl+'"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+hx+'" cy="'+hy+'" r="4" fill="'+sk+'"/></g></g>';
+  const bA=run?arm('arA','M0 0 L-9 15 L-19 7',-19,7,sk):arm('arA','M0 0 L-3 18 L-4 33',-4,35,td);
+  const fA=run?arm('arB','M0 0 L10 15 L21 7',21,7,sk):arm('arB','M0 0 L3 18 L5 32',5,34,tp);
+  let torso;
+  if(st==='her')torso='<rect x="-10" y="55" width="20" height="48" rx="8" fill="'+tp+'"/><line x1="3" y1="60" x2="3" y2="100" stroke="'+td+'" stroke-width="1"/>';
+  else if(st==='him')torso='<rect x="-11" y="55" width="22" height="47" rx="7" fill="'+tp+'"/><path d="M-6 56 Q0 63 6 56" fill="none" stroke="'+td+'" stroke-width="2"/>';
+  else torso='<rect x="-9" y="55" width="18" height="40" rx="7" fill="'+tp+'"/><rect x="-10" y="90" width="20" height="18" rx="5" fill="'+bt+'"/>';
+  const eye='<circle cx="9" cy="42" r="1.3" fill="#222"/>';
+  const neck='<rect x="-2" y="47" width="6" height="10" rx="3" fill="'+sk+'"/>';
+  let head;
+  if(st==='him')head='<path d="M-9 36 Q-10 47 -4 47 L-2 40Z" fill="'+hr+'"/><circle cx="3" cy="41" r="11" fill="'+sk+'"/><path d="M-8 38 Q-6 25 6 26 Q16 27 15 37Z" fill="'+td+'"/><path d="M12 36 L26 38 L13 40Z" fill="'+shade(tp,.38)+'"/>'+eye;
+  else head='<path d="M-6 38 Q-24 40 -20 62 Q-12 52 -7 46Z" fill="'+hr+'"/><circle cx="3" cy="41" r="11" fill="'+sk+'"/><path d="M-8 40 Q-6 24 6 27 Q16 29 14 38 Q8 32 -2 36 Q-6 38 -8 40Z" fill="'+hr+'"/>'+(run?'<path d="M-8 36 Q3 30 14 35" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':'')+eye;
+  const body=bA+leg('lgA',run?'M0 0 L-2 30 L-5 60':'M0 0 L-3 30 L-6 60',run?-12:-13)+leg('lgB',run?'M0 0 L2 30 L5 60':'M0 0 L3 30 L6 60',run?-1:-1)+torso+fA+neck+head;
+  return '<svg viewBox="-34 20 68 156" aria-hidden="true"><ellipse cx="0" cy="168" rx="24" ry="4" fill="#000" opacity=".18"/><g'+(run?' transform="rotate(6 0 100)"':'')+'>'+body+'</g></svg>';
+}
+const mkIcon=()=>L.divIcon({className:'',html:'<div class="pc'+((S.char||DEF).style==='run'?' run':'')+'">'+fig(S.char||DEF)+'</div>',iconSize:[34,78],iconAnchor:[17,72]});
 function setMe(la,lo){
   const t=[la,lo];
   if(!me){pos=t;me=L.marker(t,{icon:mkIcon(),zIndexOffset:1000}).addTo(map);return}
@@ -352,9 +374,22 @@ $('#rec').onclick=e=>{
   showing=null;$('#rec').hidden=true;showNext();
 };
 drawPins();renderStats();
-$('#copts').innerHTML=['girl','boy'].map(k=>'<button class="copt" data-c="'+k+'"><div class="pc prev walk">'+SPR[k]+'</div>'+(k==='girl'?'Girl':'Boy')+'</button>').join('');
-$('#copts').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.char=b.dataset.c;save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else stat('Your character is ready. Tap Start walk.')};
-$('#chg').onclick=()=>{$('#listsheet').hidden=true;$('#charsheet').hidden=false};
-if(!S.char)$('#charsheet').hidden=false;else if(!S.prefs)openSurvey();
+const SKINS=[['#f6d7c0','Light'],['#f0c4a0','Fair'],['#d9a074','Tan'],['#c68b5f','Medium'],['#8d5a3b','Brown'],['#5a3825','Deep']];
+const HAIRS=[['#1d1410','Black'],['#4a2f23','Dark brown'],['#7a4a2a','Brown'],['#8c3b22','Auburn'],['#d9b26a','Blond'],['#b8b8c0','Gray']];
+const TOPS=[['#d9577a','Pink'],['#d64545','Red'],['#f0a020','Orange'],['#2f8f83','Green'],['#3b78d8','Blue'],['#7b5bd6','Purple'],['#2a2a30','Black'],['#f1f1f1','White']];
+const BOTS=[['#2d2a3a','Charcoal'],['#3b5b92','Jeans'],['#1d1d20','Black'],['#b59a6a','Khaki'],['#6b6f78','Gray']];
+const STYLES=[['her','Jacket and leggings'],['him','Hoodie and cap'],['run','Jogger']];
+let cd=Object.assign({},DEF);
+function swatches(id,arr,key){$(id).innerHTML=arr.map(a=>'<button data-k="'+key+'" data-v="'+a[0]+'" aria-label="'+a[1]+'" aria-pressed="'+(cd[key]===a[0])+'" class="'+(cd[key]===a[0]?'on':'')+'" style="background:'+a[0]+'"></button>').join('')}
+function renderCC(){
+  $('#cstyle').innerHTML=STYLES.map(x=>'<button class="qc'+(cd.style===x[0]?' on':'')+'" aria-pressed="'+(cd.style===x[0])+'" data-st="'+x[0]+'">'+x[1]+'</button>').join('');
+  swatches('#cskin',SKINS,'skin');swatches('#chair',HAIRS,'hair');swatches('#ctop',TOPS,'top');swatches('#cbot',BOTS,'bottom');
+  $('#cprev').className='pc prev walk'+(cd.style==='run'?' run':'');$('#cprev').innerHTML=fig(cd);
+}
+function openChar(){cd=Object.assign({},DEF,S.char||{});renderCC();$('#charsheet').hidden=false}
+$('#charsheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)cd.style=b.dataset.st;else if(b.dataset.k)cd[b.dataset.k]=b.dataset.v;else return;renderCC()};
+$('#csave').onclick=()=>{S.char=Object.assign({},cd);save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else stat('Your character is ready. Tap Start walk.')};
+$('#chg').onclick=()=>{$('#listsheet').hidden=true;openChar()};
+if(!S.char)openChar();else if(!S.prefs)openSurvey();
 </script>
 </body></html>
