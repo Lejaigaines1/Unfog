@@ -140,12 +140,13 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LS=.0015,LN=LS/Math.cos(39.74*Math.PI/180),CAL=95,EM={Food:'🍽️',Shops:'🛍️',Sights:'📍'};
-let S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[]};
+const TC=.0005,TR=40,LS=.0015,LN=LS/Math.cos(39.74*Math.PI/180),CAL=95,EM={Food:'🍽️',Shops:'🛍️',Sights:'📍'};
+let S={paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('trailfog-real')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}};
 S.seen=S.seen||[];
-const cells=new Set(S.cells);
+S.paths=S.paths||[];S.tc=S.tc||[];
+const cells=new Set(S.tc);
 let cur=null,wid=null,last=null,pos=null,me=null,wl=null,tm=null;
 
 const map=L.map('map',{zoomControl:false}).setView([39.7466,-104.9937],15);
@@ -154,18 +155,29 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,classNa
 const Fog=L.GridLayer.extend({createTile(c){
   const sz=this.getTileSize(),t=document.createElement('canvas');t.width=sz.x;t.height=sz.y;
   const g=t.getContext('2d');g.fillStyle='rgba(58,16,110,.80)';g.fillRect(0,0,sz.x,sz.y);
-  g.globalCompositeOperation='destination-out';g.shadowColor='#000';g.shadowBlur=24;
+  g.globalCompositeOperation='destination-out';g.shadowColor='#000';g.shadowBlur=18;
+  g.strokeStyle='#000';g.lineCap='round';g.lineJoin='round';
   const o=c.scaleBy(sz);
-  cells.forEach(k=>{const p=k.split(','),i=+p[0],j=+p[1];
-    const a=map.project([(i+1)*LS,j*LN],c.z),b=map.project([i*LS,(j+1)*LN],c.z);
-    g.fillRect(a.x-o.x,a.y-o.y,b.x-a.x,b.y-a.y)});
+  S.paths.forEach(p=>{
+    if(!p.length)return;
+    const mpp=156543.03392*Math.cos(p[0][0]*Math.PI/180)/Math.pow(2,c.z);
+    g.lineWidth=Math.max(14,2*TR/mpp);
+    g.beginPath();
+    p.forEach((q,i)=>{const pt=map.project(q,c.z),x=pt.x-o.x,y=pt.y-o.y;if(i)g.lineTo(x,y);else{g.moveTo(x,y);g.lineTo(x+.01,y)}});
+    g.stroke();
+  });
   return t}});
 const fog=new Fog({tileSize:256,zIndex:5}).addTo(map);
 
-function reveal(la,lo){
-  const i=Math.floor(la/LS),j=Math.floor(lo/LN);let n=0;
-  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const k=a+','+b;if(!cells.has(k)){cells.add(k);S.cells.push(k);n++}}
-  if(n)fog.redraw();return n;
+function addTrail(la,lo){
+  let p=S.paths[S.paths.length-1];
+  if(!cur.started||!p){S.paths.push([]);p=S.paths[S.paths.length-1];cur.started=true}
+  const lp=p[p.length-1];
+  if(lp){const d=hav(lp,[la,lo]);if(d<12)return 0;if(d>300){S.paths.push([]);p=S.paths[S.paths.length-1]}}
+  p.push([+la.toFixed(6),+lo.toFixed(6)]);
+  let n=0;const k=Math.floor(la/TC)+','+Math.floor(lo/TC);
+  if(!cells.has(k)){cells.add(k);S.tc.push(k);n=1}
+  fog.redraw();return n;
 }
 const hav=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),q=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const stat=m=>$('#status').textContent=m;
@@ -209,7 +221,7 @@ function onFix(p){
   if(!cur)return;
   if(!last)last=pos.slice();
   else{const d=hav(last,pos);if(d>=300)last=pos.slice();else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;last=pos.slice()}}
-  const l0=lvl(),n=reveal(la,lo);cur.nw+=n;if(n){pop('+'+n+' blocks');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
+  const l0=lvl(),n=addTrail(la,lo);cur.nw+=n;if(n){pop('+1 block');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
   stat(n?n+' new blocks unlocked.':'GPS locked. Keep walking.');
   save();renderStats();maybeRecommend();
 }
@@ -271,7 +283,7 @@ $('#plist').onclick=e=>{
 $('#reset').onclick=()=>{
   if(!confirm('Reset all your progress?'))return;
   if(cur)stopWalk(false);
-  S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[],char:S.char,prefs:S.prefs,seen:[]};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
+  S={paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[],char:S.char,prefs:S.prefs,seen:[]};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
 };
 const CATS=[
 {id:'burgers',label:'Burgers',t:'Food',s:[['cuisine','burger']]},
