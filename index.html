@@ -179,8 +179,21 @@ a.btn{text-decoration:none;text-align:center}
 .bb .pad{font-size:12px;color:var(--mut);margin-top:4px}
 .bacts{display:flex;gap:4px;margin-top:auto;padding-top:8px}
 .bacts button,.bacts a{flex:1;background:var(--card);color:var(--tx);border-radius:999px;padding:7px 0;font-weight:700;font-size:12px;text-align:center;text-decoration:none}
+#authsheet,#survey,#tutsheet,#charsheet{background:#fff;align-items:center}
+#authsheet>div,#survey>div,#tutsheet>div,#charsheet>div{max-height:100%;height:100%;border-radius:0;padding-top:calc(28px + env(safe-area-inset-top,0px))}
+.aw{font-family:'Fraunces',Georgia,serif;font-size:34px;font-weight:700;color:var(--pu);margin-bottom:14px}
+#startscr{position:fixed;inset:0;z-index:950;background:#fff;color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:transform .7s cubic-bezier(.6,0,.3,1)}
+#startscr[hidden]{display:none}
+#startscr.out{transform:translateY(-100%)}
+#startscr h1{font-family:'Fraunces',Georgia,serif;font-size:64px;line-height:1;margin:0;letter-spacing:-1.5px;position:absolute;top:30%;opacity:0;animation:sfi .9s .1s forwards}
+#startscr .tg{position:absolute;top:calc(30% + 78px);color:var(--mut);font-size:17px;opacity:0;animation:sfi .9s .6s forwards}
+@keyframes sfi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#startscr .fp{position:absolute;width:26px;opacity:0;animation:sfp .5s forwards}
+@keyframes sfp{from{opacity:0;transform:scale(.6)}to{opacity:.85;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#startscr,#startscr h1,#startscr .tg,#startscr .fp{animation-duration:.01s;transition:none}}
 </style></head>
 <body>
+<div id="startscr" role="img" aria-label="Unfog"><h1>Unfog</h1><div class="tg">Walk. Clear the fog.</div><div id="fps"></div></div>
 <div id="map"></div>
 <div class="tip" id="tip" hidden><span style="flex:1"><b>Add Unfog to your Home Screen.</b> Tap the Share button in Safari, then <b>Add to Home Screen</b>.</span><button id="tipx" aria-label="Dismiss">✕</button></div>
 <div class="rpill" id="rpill" hidden><span id="rtxt"></span><button id="rclr" aria-label="Clear route">✕</button></div>
@@ -224,6 +237,7 @@ a.btn{text-decoration:none;text-align:center}
 </div></div>
 
 <div class="sheet" id="authsheet" hidden><div>
+<div class="aw">Unfog</div>
 <h2 id="atitle">Create your account</h2>
 <p id="asub" style="color:var(--mut);margin-top:6px;line-height:1.4">Save your walks, pins, and character to the cloud so they follow you to any phone.</p>
 <input id="aname" placeholder="Display name" maxlength="20" autocomplete="nickname">
@@ -1922,14 +1936,31 @@ $('#boardsheet').addEventListener('click',e=>{
   setTimeout(()=>{if(!document.querySelector('.sheet:not([hidden])'))$('#tip').hidden=false},6000);
   $('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem('unfog-tip','1')}catch(e){}};
 })();
+function startIntro(){
+  const el=$('#startscr'),box=$('#fps');
+  const foot=c=>'<svg class="fp" viewBox="0 0 26 50" style="'+c+'"><ellipse cx="13" cy="17" rx="10" ry="15" fill="#6c4bd6"/><ellipse cx="13" cy="43" rx="7" ry="6.5" fill="#6c4bd6"/></svg>';
+  let h='';const W=innerWidth,H=innerHeight,n=9;
+  for(let i=0;i<n;i++){
+    const left=i%2===0,y=H-110-i*((H-150)/n*0.98),x=W/2+(left?-26:6)+Math.sin(i*.9)*34-13;
+    h+=foot('left:'+x.toFixed(0)+'px;top:'+y.toFixed(0)+'px;transform:rotate('+(left?-8:8)+'deg);animation-delay:'+(0.5+i*0.3).toFixed(2)+'s');
+  }
+  box.innerHTML=h;
+  let skip;const tap=new Promise(r=>skip=r);el.addEventListener('click',()=>skip());
+  const wait=Promise.race([new Promise(r=>setTimeout(r,navigator.webdriver?0:3600)),tap]);
+  return async function(mode){
+    await wait;el.classList.add('out');setTimeout(()=>{el.hidden=true},750);
+    if(mode==='back')startFlow();else openAuth('up');
+  };
+}
 (async function initAuth(){
-  if(!sb){startFlow();return}
+  const done=startIntro();
+  let g=false;try{g=localStorage.getItem('unfog-guest')==='1'}catch(e){}
+  if(!sb){done(g?'back':'new');return}
   try{
     const r=await sb.auth.getSession();
-    if(r.data&&r.data.session){user=r.data.session.user;if(await pullMerge())await pushNow();startFlow();return}
+    if(r.data&&r.data.session){user=r.data.session.user;if(await pullMerge())await pushNow();done('back');return}
   }catch(e){}
-  let g=false;try{g=localStorage.getItem('unfog-guest')==='1'}catch(e){}
-  if(g)startFlow();else openAuth('up');
+  done(g?'back':'new');
 })();
 </script>
 </body></html>
