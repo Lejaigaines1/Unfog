@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .pinicon{font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .me{width:18px;height:18px;border-radius:50%;background:#22e6c4;border:3px solid #fff;animation:pulse 1.6s infinite}
 .leaflet-control-attribution{font-size:9px}
-.base{filter:saturate(1.9) contrast(1.1) brightness(1.04)}
+.base{filter:saturate(2.3) contrast(1.12) brightness(1.03)}
 .lv{font:800 12px system-ui,sans-serif;background:#22e6c4;color:#06231a;border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:3px}
 .pop{position:absolute;z-index:600;left:50%;top:32%;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:34px;color:#22e6c4;text-shadow:0 0 14px #22e6c4;pointer-events:none;animation:rise 1.4s ease-out forwards}
 @keyframes rise{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
@@ -149,8 +149,7 @@ const cells=new Set(S.cells);
 let cur=null,wid=null,last=null,pos=null,me=null,wl=null,tm=null;
 
 const map=L.map('map',{zoomControl:false}).setView([39.7466,-104.9937],15);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',className:'base',attribution:'© CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'base',attribution:'© OpenStreetMap contributors'}).addTo(map);
 
 const Fog=L.GridLayer.extend({createTile(c){
   const sz=this.getTileSize(),t=document.createElement('canvas');t.width=sz.x;t.height=sz.y;
