@@ -4,14 +4,14 @@
 <meta name="theme-color" content="#14284b">
 <title>Unfog</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap">
 <style>
 :root{--card:#fff;--tx:#141210;--mut:#6f6a64;--bd:#e8e3dc;--btn:#141210;--btnt:#fff;--pu:#6c4bd6}
 @media(prefers-color-scheme:dark){:root{--card:#1e1b22;--tx:#f4f1f8;--mut:#a29cac;--bd:#2d2933;--btn:#f4f1f8;--btnt:#121014;--pu:#a58bff}}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--tx)}
-#map{position:absolute;inset:0;background:#8fd3ff}
+#map{position:absolute;inset:0;background:#e8e6e0}
 .top{position:absolute;z-index:500;top:calc(10px + env(safe-area-inset-top,0px));left:12px;background:var(--card);border-radius:999px;padding:8px 16px;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .top small{font:600 12px system-ui,sans-serif;color:var(--mut);margin-left:8px}
 .bar{position:absolute;z-index:500;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:22px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.28);max-width:480px;margin:0 auto}
@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .pinicon{font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .me{width:18px;height:18px;border-radius:50%;background:#22e6c4;border:3px solid #fff;animation:pulse 1.6s infinite}
 .leaflet-control-attribution{font-size:9px}
-.base{filter:saturate(2.3) contrast(1.12) brightness(1.03)}
+.base{filter:none}
 .lv{font:800 12px system-ui,sans-serif;background:#22e6c4;color:#06231a;border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:3px}
 .pop{position:absolute;z-index:600;left:50%;top:32%;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:34px;color:#22e6c4;text-shadow:0 0 14px #22e6c4;pointer-events:none;animation:rise 1.4s ease-out forwards}
 @keyframes rise{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
@@ -56,34 +56,28 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .pc.walk .l2,.pc.walk .a1{animation:sw .5s ease-in-out infinite alternate-reverse}
 @keyframes sw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-.ring{position:absolute;left:8px;bottom:0;width:28px;height:10px;border-radius:50%;background:rgba(34,230,196,.4);animation:ringp 1.6s infinite}
-@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(34,230,196,.6)}100%{box-shadow:0 0 0 14px rgba(34,230,196,0)}}
+.ring{position:absolute;left:8px;bottom:0;width:28px;height:10px;border-radius:50%;background:rgba(108,75,214,.35);animation:ringp 1.6s infinite}
+@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(108,75,214,.5)}100%{box-shadow:0 0 0 14px rgba(108,75,214,0)}}
 .pc.prev{width:66px;height:90px}.pc.prev svg{width:66px;height:90px}
 .copts{display:flex;gap:12px;margin-top:14px}
 .copt{flex:1;background:var(--bd);color:var(--tx);border-radius:18px;padding:16px 8px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.pc.walk,.pc.walk *,.ring{animation:none!important}}
 
-.top,.stats b,.sheet h2,.clk,.pop{font-family:'Lilita One','Fraunces',Impact,sans-serif;font-weight:400}
-.top{background:#ffd23f;color:#111;border:3px solid #111;box-shadow:3px 3px 0 #111;font-style:italic;letter-spacing:.5px;border-radius:18px;padding:8px 14px}
-.top small{color:#3a2a00;font-style:normal}
-.lv{background:#7b3fe4;color:#fff;border:2px solid #111;font-style:normal}
-.xpb{height:8px;background:#111;border-radius:4px;margin-top:5px;overflow:hidden}
-.xpb i{display:block;height:100%;width:0;background:#a97bff;transition:width .4s}
-.bar{--tx:#111;--mut:#555;--bd:#e3e3e3;--card:#fff;--btn:#111;--btnt:#fff;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111}
-.go{background:#3ddc5a;color:#111;border:3px solid #111;box-shadow:0 4px 0 #111;font-family:'Lilita One',Impact,sans-serif;font-weight:400;font-size:21px;text-transform:uppercase;font-style:italic;letter-spacing:.5px}
-.go.stop{background:#ff4d4d;color:#111}
-.ic{background:#4cc3ff;border:3px solid #111;box-shadow:0 3px 0 #111}
-.clk{color:#7b3fe4}
-.pop{color:#ffd23f;-webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:3px 3px 0 #111;font-style:italic;text-transform:uppercase}
 
-.sheet h3{font-family:'Lilita One',Impact,sans-serif;font-weight:400;font-size:18px;margin-top:18px}
+.sheet h3{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:18px;margin-top:18px}
 .chipsq{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.qc{border:2px solid #111;background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
-.qc.on{background:#ffd23f;color:#111}
-#rec{position:absolute;z-index:550;top:calc(86px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:456px;margin:0 auto;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;border-radius:18px;padding:12px 14px}
-#rec b{font-family:'Lilita One',Impact,sans-serif;font-weight:400}
+.qc{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.qc.on{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+#rec{position:absolute;z-index:550;top:calc(86px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:456px;margin:0 auto;background:var(--card);color:var(--tx);box-shadow:0 4px 18px rgba(0,0,0,.3);border-radius:18px;padding:12px 14px}
+#rec b{font-family:'Fraunces',Georgia,serif;font-weight:700}
 .rb{display:flex;gap:8px;margin-top:10px}
-.rb button{flex:1;padding:11px;border-radius:999px;border:3px solid #111;color:#111;font-weight:800;font-size:15px}
+.rb button{flex:1;padding:11px;border-radius:999px;border:0;background:var(--bd);color:var(--tx);font-weight:700;font-size:15px}
+.rb button.pri{background:var(--btn);color:var(--btnt)}
+.top{background:var(--card);color:var(--tx);box-shadow:0 2px 12px rgba(0,0,0,.25);border-radius:18px;padding:8px 14px 10px}
+.lv{background:#6c4bd6;color:#fff}
+.xpb{height:5px;background:var(--bd);border-radius:3px;margin-top:6px;overflow:hidden}
+.xpb i{display:block;height:100%;width:0;background:#6c4bd6;transition:width .4s}
+.pop{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:20px;color:#fff;background:rgba(20,18,16,.88);padding:9px 18px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap;text-shadow:none}
 </style></head>
 <body>
 <div id="map"></div>
@@ -154,7 +148,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,classNa
 
 const Fog=L.GridLayer.extend({createTile(c){
   const sz=this.getTileSize(),t=document.createElement('canvas');t.width=sz.x;t.height=sz.y;
-  const g=t.getContext('2d');g.fillStyle='rgba(58,16,110,.80)';g.fillRect(0,0,sz.x,sz.y);
+  const g=t.getContext('2d');g.fillStyle='rgba(16,24,38,.74)';g.fillRect(0,0,sz.x,sz.y);
   g.globalCompositeOperation='destination-out';g.shadowColor='#000';g.shadowBlur=18;
   g.strokeStyle='#000';g.lineCap='round';g.lineJoin='round';
   const o=c.scaleBy(sz);
@@ -349,7 +343,7 @@ async function fetchRecs(p){
 function showNext(){
   if(showing||!queue.length||!cur)return;
   showing=queue.shift();const r=showing;
-  $('#rec').innerHTML='<b style="font-size:20px">'+EM[r.t]+' '+esc(r.n)+'</b><div style="color:#555;font-size:14px;margin-top:2px">Matches your taste: '+esc(r.why)+'</div><div class="rb"><button id="rsave" style="background:#3ddc5a">Save to board</button><button id="rskip" style="background:#eee">Skip</button></div>';
+  $('#rec').innerHTML='<b style="font-size:20px">'+EM[r.t]+' '+esc(r.n)+'</b><div style="color:var(--mut);font-size:14px;margin-top:2px">Matches your taste: '+esc(r.why)+'</div><div class="rb"><button id="rsave" class="pri">Save to board</button><button id="rskip">Skip</button></div>';
   $('#rec').hidden=false;pop('Nearby find!');
 }
 $('#rec').onclick=e=>{
