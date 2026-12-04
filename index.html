@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .xpb{height:5px;background:var(--bd);border-radius:3px;margin-top:6px;overflow:hidden}
 .xpb i{display:block;height:100%;width:0;background:#6c4bd6;transition:width .4s}
 .pop{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:20px;color:#fff;background:rgba(20,18,16,.88);padding:9px 18px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap;text-shadow:none}
-.tip{position:absolute;z-index:550;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top,0px));max-width:456px;margin:0 auto;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.28);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4}
+.tip{position:absolute;z-index:550;left:12px;right:12px;top:calc(112px + env(safe-area-inset-top,0px));max-width:456px;margin:0 auto;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.28);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4}
 .tip button{background:var(--bd);color:var(--tx);border-radius:50%;width:32px;height:32px;flex:none}
 .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .bd{background:var(--bd);border-radius:14px;padding:10px 6px;text-align:center;font-size:11px;line-height:1.25;font-weight:600}
@@ -103,6 +103,20 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .rv{font-weight:700;font-variant-numeric:tabular-nums}
 .rx{width:34px;height:34px;border-radius:50%;background:var(--bd);color:var(--tx);font-size:15px}
 .rkm{color:var(--mut);font-size:13px;line-height:1.4;margin-top:10px}
+.goalb{top:calc(62px + env(safe-area-inset-top,0px));color:var(--tx);padding:0;display:grid;place-items:center}
+body.dk #map{background:#14161b}
+body.dk .base{filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.75)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}
+.dots i.on{background:var(--pu)}
+.tut{text-align:center;padding:10px 4px}
+.tut .em{font-size:56px;line-height:1.1}
+.tut p{color:var(--mut);margin-top:8px;line-height:1.5;font-size:15px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sgrid div{background:var(--bd);border-radius:14px;padding:10px 4px;text-align:center}
+.sgrid b{display:block;font-family:'Fraunces',Georgia,serif;font-size:20px}
+.sgrid span{font-size:11px;color:var(--mut)}
+#sumroute svg{display:block;width:100%;height:auto;margin-top:10px;border-radius:16px}
 .acct{background:var(--bd);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:14px;line-height:1.45}
 .amsg{color:#e5484d;font-size:14px;line-height:1.4;min-height:18px;margin-top:10px}
 </style></head>
@@ -110,6 +124,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <div id="map"></div>
 <div class="tip" id="tip" hidden><span style="flex:1"><b>Add Unfog to your Home Screen.</b> Tap the Share button in Safari, then <b>Add to Home Screen</b>.</span><button id="tipx" aria-label="Dismiss">✕</button></div>
 <button class="rkb" id="ranks" aria-label="Leaderboard">🏆</button>
+<button class="rkb goalb" id="goalb" aria-label="Daily goal"></button>
 <div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small><div class="xpb"><i id="xp"></i></div></div>
 <div id="rec" hidden></div>
 <div class="bar">
@@ -160,10 +175,36 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <button class="btn alt" id="rkclose">Close</button>
 </div></div>
 
+<div class="sheet" id="tutsheet" hidden><div>
+<div id="tutbody"></div>
+<div class="dots" id="tutdots"></div>
+<button class="btn" id="tutnext">Next</button>
+<button class="btn alt" id="tutskip">Skip</button>
+</div></div>
+
+<div class="sheet" id="goalsheet" hidden><div>
+<h2>Daily goal</h2>
+<p class="rkm" id="goalinfo"></p>
+<div class="seg" id="goalopts"></div>
+<button class="btn alt" id="goalclose">Close</button>
+</div></div>
+
+<div class="sheet" id="sumsheet" hidden><div>
+<h2>Walk complete</h2>
+<div id="sumroute"></div>
+<div class="sgrid" id="sumstats"></div>
+<p class="rkm" id="sumnote"></p>
+<button class="btn" id="sumshare">Share</button>
+<button class="btn alt" id="sumdone">Done</button>
+</div></div>
+
 <div class="sheet" id="listsheet" hidden><div>
 <h2>Streak and badges</h2><div id="bdg"></div>
 <h2 style="margin-top:22px">Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
+<h2 style="margin-top:22px">Map style</h2>
+<div class="seg" id="mapseg"><button data-mp="light">Light</button><button data-mp="dark">Dark</button><button data-mp="auto">Auto</button></div>
+<button class="btn alt" id="retut" style="margin-top:14px">Replay tutorial</button>
 <h2 style="margin-top:22px">Account</h2><div id="acct" class="acct"></div>
 <button class="btn alt" id="esv">Edit survey</button>
 <button class="btn alt" id="chg">Edit character</button>
@@ -209,6 +250,7 @@ S.seen=S.seen||[];
 S.paths=S.paths||[];S.tc=S.tc||[];
 const cells=new Set(S.tc);
 const MAXV=5;
+let darkMap=false;
 let lastT=0,cur=null,wid=null,last=null,pos=null,me=null,wl=null,tm=null;
 
 const map=L.map('map',{zoomControl:false}).setView([39.7466,-104.9937],15);
@@ -216,7 +258,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,classNa
 
 const Fog=L.GridLayer.extend({createTile(c){
   const sz=this.getTileSize(),t=document.createElement('canvas');t.width=sz.x;t.height=sz.y;
-  const g=t.getContext('2d');g.fillStyle='rgba(16,24,38,.74)';g.fillRect(0,0,sz.x,sz.y);
+  const g=t.getContext('2d');g.fillStyle=darkMap?'rgba(3,5,12,.8)':'rgba(16,24,38,.74)';g.fillRect(0,0,sz.x,sz.y);
   g.globalCompositeOperation='destination-out';g.shadowColor='#000';g.shadowBlur=18;
   g.strokeStyle='#000';g.lineCap='round';g.lineJoin='round';
   const o=c.scaleBy(sz);
@@ -252,7 +294,7 @@ function renderStats(){
   const sec=w?Math.floor((Date.now()-cur.t0)/1000):0,h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
   $('#clk').hidden=!w;$('#clk').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');
   $('#mi').textContent=mi.toFixed(2);$('#mn').textContent=Math.round(mins);$('#cal').textContent=Math.round(cal);
-  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks'+(streak()>=2?' · 🔥'+streak():'');$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(cells.size%25)/25*100+'%';
+  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks'+(streak()>=2?' · 🔥'+streak():'');$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(cells.size%25)/25*100+'%';renderGoal();
 }
 
 function shade(h,f){const n=parseInt(h.slice(1),16),k=1-f;return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
@@ -301,7 +343,7 @@ function onFix(p){
     const d=hav(last,pos),dt=(now-lastT)/1000;
     if(d>=6&&dt>0&&d/dt>MAXV){last=pos.slice();lastT=now;cur.fs=(cur.fs||0)+1;stat('Moving too fast to count. Unfog counts walking and running only.');return}
     if(d>=300){last=pos.slice();lastT=now}
-    else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;markDay();last=pos.slice();lastT=now}
+    else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;markDay();if(!cur.pts.length)cur.pts.push(last.slice());cur.pts.push(pos.slice());addToday(m);last=pos.slice();lastT=now}
   }
   const l0=lvl(),n=addTrail(la,lo);cur.nw+=n;if(n){pop('+1 block');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
   stat(n?n+' new blocks unlocked.':'GPS locked. Keep walking.');
@@ -311,7 +353,7 @@ function gpsErr(){stopWalk(false);stat('Location is blocked. Allow location acce
 
 function startWalk(){
   if(!navigator.geolocation)return stat('GPS is not available in this browser.');
-  cur={mi:0,nw:0,fs:0,t0:Date.now()};last=null;lastT=0;
+  cur={mi:0,nw:0,fs:0,pts:[],t0:Date.now()};last=null;lastT=0;
   wid=navigator.geolocation.watchPosition(onFix,gpsErr,{enableHighAccuracy:true,maximumAge:2000});
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
   tm=setInterval(renderStats,1000);
@@ -326,6 +368,7 @@ function stopWalk(record){
     if(cur.mi>0)S.walks.unshift({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0});
     S.walks=S.walks.slice(0,30);checkBadges(true);save();pushNow();
     stat('Walk saved: '+cur.mi.toFixed(2)+' miles, '+cur.nw+' new blocks.');
+    showSummary({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,pts:cur.pts||[]});
   }
   cur=null;last=null;queue=[];showing=null;$('#rec').hidden=true;
   $('#go').textContent='Start walk';$('#go').classList.remove('stop');renderStats();
@@ -399,8 +442,8 @@ function openSurvey(){
   $('#survey').hidden=false;
 }
 $('#sgroups').onclick=e=>{const b=e.target.closest('.qc');if(!b)return;const i=b.dataset.i,k=sel.indexOf(i);if(k>-1)sel.splice(k,1);else sel.push(i);b.classList.toggle('on');b.setAttribute('aria-pressed',k===-1)};
-$('#sdone').onclick=()=>{S.prefs=sel.slice();save();$('#survey').hidden=true;stat(sel.length?'Nice. Unfog will suggest spots you might like while you walk.':'No picks yet. You can fill in the survey any time from the 📌 menu.')};
-$('#sskip').onclick=()=>{S.prefs=S.prefs||[];save();$('#survey').hidden=true;stat('Survey skipped. You can fill it in any time from the 📌 menu.')};
+$('#sdone').onclick=()=>{S.prefs=sel.slice();save();$('#survey').hidden=true;afterSetup();stat(sel.length?'Nice. Unfog will suggest spots you might like while you walk.':'No picks yet. You can fill in the survey any time from the 📌 menu.')};
+$('#sskip').onclick=()=>{S.prefs=S.prefs||[];save();$('#survey').hidden=true;afterSetup();stat('Survey skipped. You can fill it in any time from the 📌 menu.')};
 $('#esv').onclick=()=>{$('#listsheet').hidden=true;openSurvey()};
 
 function maybeRecommend(){
@@ -456,9 +499,9 @@ function renderCC(){
 }
 function openChar(){cd=Object.assign({},DEF,S.char||{});renderCC();$('#charsheet').hidden=false}
 $('#charsheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)cd.style=b.dataset.st;else if(b.dataset.k)cd[b.dataset.k]=b.dataset.v;else return;renderCC()};
-$('#csave').onclick=()=>{S.char=Object.assign({},cd);save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else stat('Your character is ready. Tap Start walk.')};
+$('#csave').onclick=()=>{S.char=Object.assign({},cd);save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else{afterSetup();stat('Your character is ready. Tap Start walk.')}};
 $('#chg').onclick=()=>{$('#listsheet').hidden=true;openChar()};
-function startFlow(){if(!S.char)openChar();else if(!S.prefs)openSurvey()}
+function startFlow(){if(!S.char)openChar();else if(!S.prefs)openSurvey();else afterSetup()}
 const DEF_S=()=>({paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[]});
 function uniq(a,key){const m=new Set();return a.filter(x=>{const k=key(x);if(m.has(k))return false;m.add(k);return true})}
 function mergeS(l,c){
@@ -472,6 +515,9 @@ function mergeS(l,c){
   o.char=normChar(c.char)||normChar(l.char);
   o.prefs=c.prefs||l.prefs;
   o.st=l.st||c.st;
+  o.tut=c.tut||l.tut;o.goal=l.goal||c.goal;
+  if(c.today&&l.today)o.today=c.today.d>l.today.d?c.today:l.today.d>c.today.d?l.today:{d:c.today.d,mi:Math.max(c.today.mi,l.today.mi),done:!!(c.today.done||l.today.done)};
+  else o.today=c.today||l.today;
   o.days=Array.from(new Set((c.days||[]).concat(l.days||[]))).sort().slice(-400);
   o.bd=Array.from(new Set((c.bd||[]).concat(l.bd||[])));
   if(c.mb&&l.mb)o.mb=c.mb.m>l.mb.m?c.mb:l.mb.m>c.mb.m?l.mb:{m:c.mb.m,mi:Math.min(c.mb.mi,l.mb.mi),bl:Math.min(c.mb.bl,l.mb.bl)};
@@ -708,6 +754,128 @@ function checkBadges(announce){
   BADGES.forEach(b=>{if(!S.bd.includes(b[0])&&b[3]()){S.bd.push(b[0]);n++;if(announce)setTimeout(()=>pop('Badge: '+b[2]),900+n*1600)}});
   return n;
 }
+
+/* ---------- Tutorial ---------- */
+const TUT=[
+ ['🌫️','Clear the fog','The map starts covered in fog. Tap Start walk and head outside. Your path clears the fog along the streets you walk.'],
+ ['⭐','Level up','Every new block you uncover earns XP. Level up, collect badges, and keep a daily streak going.'],
+ ['📌','Save places','Tap 📍 to pin a spot you like. Suggestions that pop up while you walk can be saved to your board.'],
+ ['🏆','Compete with friends','Tap 🏆 to see ranks for your friends, your state, and everyone. Keep your screen on while you walk so tracking keeps working.']
+];
+let tutI=0;
+function renderTut(){
+  const s=TUT[tutI],last=tutI===TUT.length-1;
+  $('#tutbody').innerHTML='<div class="tut"><div class="em">'+s[0]+'</div><h2>'+s[1]+'</h2><p>'+s[2]+'</p></div>';
+  $('#tutdots').innerHTML=TUT.map((_,i)=>'<i class="'+(i===tutI?'on':'')+'"></i>').join('');
+  $('#tutnext').textContent=last?"Let's go":'Next';$('#tutskip').hidden=last;
+}
+function openTut(){tutI=0;renderTut();$('#tutsheet').hidden=false}
+function endTut(){S.tut=1;save();$('#tutsheet').hidden=true}
+function afterSetup(){if(!S.tut)openTut()}
+$('#tutnext').onclick=()=>{if(tutI<TUT.length-1){tutI++;renderTut()}else endTut()};
+$('#tutskip').onclick=endTut;
+$('#retut').onclick=()=>{$('#listsheet').hidden=true;openTut()};
+
+/* ---------- Daily goal ---------- */
+const GOALS=[0.5,1,2,3,5];
+function todayMi(){return S.today&&S.today.d===today()?S.today.mi:0}
+function addToday(m){
+  const t=today();if(!S.today||S.today.d!==t)S.today={d:t,mi:0,done:false};
+  S.today.mi+=m;
+  if(!S.today.done&&S.today.mi>=(S.goal||1)){S.today.done=true;pop('Daily goal reached!')}
+}
+function renderGoal(){
+  const g=S.goal||1,m=todayMi(),f=Math.min(1,m/g),C=100.53,b=$('#goalb');
+  if(!b)return;
+  b.innerHTML='<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="16" fill="none" style="stroke:var(--bd)" stroke-width="4"/><circle cx="21" cy="21" r="16" fill="none" stroke="#6c4bd6" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(C*f).toFixed(1)+' '+C+'" transform="rotate(-90 21 21)"/><text x="21" y="25" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="currentColor">'+(m>=10?Math.round(m):m.toFixed(1))+'</text></svg>';
+  b.setAttribute('aria-label','Daily goal: '+m.toFixed(1)+' of '+g+' miles');
+}
+function renderGoalSheet(){
+  const g=S.goal||1,m=todayMi();
+  $('#goalinfo').textContent='Today: '+m.toFixed(2)+' of '+g+(g===1?' mile':' miles')+(m>=g?'. Goal reached!':'.');
+  $('#goalopts').innerHTML=GOALS.map(x=>'<button data-g="'+x+'" class="'+(x===g?'on':'')+'">'+x+' mi</button>').join('');
+}
+$('#goalb').onclick=()=>{renderGoalSheet();$('#goalsheet').hidden=false};
+$('#goalsheet').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='goalclose')$('#goalsheet').hidden=true;
+  else if(b.dataset.g){S.goal=+b.dataset.g;if(S.today&&todayMi()<S.goal)S.today.done=false;save();renderGoalSheet();renderStats()}
+};
+
+/* ---------- Walk summary and share ---------- */
+let lastWalk=null;
+function fmtDur(m){const t=Math.round(m*60),h=Math.floor(t/3600),mm=Math.floor(t%3600/60),s=t%60;return h?h+':'+String(mm).padStart(2,'0')+':'+String(s).padStart(2,'0'):mm+':'+String(s).padStart(2,'0')}
+function fmtPace(w){if(w.mi<0.05)return '–';const p=w.mn/w.mi;let m=Math.floor(p),s=Math.round((p-m)*60);if(s===60){m++;s=0}return m+':'+String(s).padStart(2,'0')}
+function projPts(pts,W,H,pad){
+  if(!pts||pts.length<2)return [];
+  const step=Math.max(1,Math.floor(pts.length/300)),a=[];
+  for(let i=0;i<pts.length;i+=step)a.push(pts[i]);a.push(pts[pts.length-1]);
+  let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;
+  a.forEach(p=>{la0=Math.min(la0,p[0]);la1=Math.max(la1,p[0]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])});
+  const k=Math.cos((la0+la1)/2*Math.PI/180),w=Math.max((lo1-lo0)*k,1e-6),h=Math.max(la1-la0,1e-6),sc=Math.min((W-2*pad)/w,(H-2*pad)/h),ox=(W-w*sc)/2,oy=(H-h*sc)/2;
+  return a.map(p=>[ox+(p[1]-lo0)*k*sc,H-oy-(p[0]-la0)*sc]);
+}
+function routeSvg(pts){
+  const W=340,H=200,q=projPts(pts,W,H,22);
+  if(!q.length)return '<div class="acct" style="text-align:center">Short walk. Go a little farther to see your route.</div>';
+  const s=q[0],e=q[q.length-1];
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Map of your walk"><rect width="'+W+'" height="'+H+'" rx="16" style="fill:var(--bd)"/><polyline points="'+q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="#6c4bd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="7" fill="#fff" stroke="#6c4bd6" stroke-width="4"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="8" fill="#6c4bd6"/></svg>';
+}
+function showSummary(w){
+  lastWalk=w;
+  $('#sumroute').innerHTML=routeSvg(w.pts);
+  const cal=Math.round(w.mi*CAL),st=streak();
+  $('#sumstats').innerHTML=[[w.mi.toFixed(2),'miles'],[fmtDur(w.mn),'time'],[fmtPace(w),'min per mile'],[w.nw,'new blocks'],[cal,'calories'],[st+(st===1?' day':' days'),'streak']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const g=S.goal||1,m=todayMi();
+  $('#sumnote').textContent=m>=g?'Daily goal reached: '+m.toFixed(1)+' of '+g+(g===1?' mile':' miles')+' today.':'Daily goal: '+m.toFixed(1)+' of '+g+(g===1?' mile':' miles')+' today.';
+  $('#sumshare').textContent='Share';
+  $('#sumsheet').hidden=false;
+}
+function drawCard(w){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,1080,1350);
+  g.textAlign='center';g.fillStyle='#000';g.font='700 110px Georgia,serif';g.fillText('Unfog',540,175);
+  g.fillStyle='#6f6a64';g.font='500 36px system-ui,sans-serif';g.fillText(w.d,540,236);
+  g.fillStyle='#f1eee9';g.beginPath();if(g.roundRect)g.roundRect(90,280,900,560,40);else g.rect(90,280,900,560);g.fill();
+  const q=projPts(w.pts,900,560,60);
+  if(q.length){
+    g.strokeStyle='#6c4bd6';g.lineWidth=14;g.lineCap='round';g.lineJoin='round';g.beginPath();
+    q.forEach((p,i)=>{const x=90+p[0],y=280+p[1];if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.stroke();
+    const s=q[0],e=q[q.length-1];
+    g.fillStyle='#fff';g.beginPath();g.arc(90+s[0],280+s[1],20,0,7);g.fill();g.lineWidth=10;g.beginPath();g.arc(90+s[0],280+s[1],20,0,7);g.stroke();
+    g.fillStyle='#6c4bd6';g.beginPath();g.arc(90+e[0],280+e[1],22,0,7);g.fill();
+  }
+  const stats=[[w.mi.toFixed(2),'miles'],[fmtDur(w.mn),'time'],[String(w.nw),'new blocks']];
+  stats.forEach((x,i)=>{const cx=240+i*300;g.fillStyle='#000';g.font='700 92px Georgia,serif';g.fillText(x[0],cx,990);g.fillStyle='#6f6a64';g.font='500 34px system-ui,sans-serif';g.fillText(x[1],cx,1042)});
+  g.fillStyle='#6f6a64';g.font='500 36px system-ui,sans-serif';g.fillText('Walk the streets. Clear the fog.',540,1250);
+  return c;
+}
+async function shareWalk(){
+  if(!lastWalk)return;
+  const w=lastWalk,txt='I walked '+w.mi.toFixed(2)+' miles and unlocked '+w.nw+' new blocks on Unfog.',b=$('#sumshare');
+  try{
+    const c=drawCard(w),blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],'unfog-walk.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}
+    if(navigator.share){await navigator.share({text:txt});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unfog-walk.png';document.body.appendChild(a);a.click();a.remove();b.textContent='Image saved';
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    try{await navigator.clipboard.writeText(txt);b.textContent='Copied to clipboard'}catch(x){b.textContent='Could not share'}
+  }
+}
+$('#sumshare').onclick=shareWalk;
+$('#sumdone').onclick=()=>$('#sumsheet').hidden=true;
+
+/* ---------- Map style ---------- */
+function mapPref(){try{return localStorage.getItem('unfog-map')||'light'}catch(e){return 'light'}}
+function applyMap(){
+  const p=mapPref(),d=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  darkMap=d;document.body.classList.toggle('dk',d);fog.redraw();
+  document.querySelectorAll('#mapseg button').forEach(b=>b.classList.toggle('on',b.dataset.mp===p));
+}
+$('#mapseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('unfog-map',b.dataset.mp)}catch(x){}applyMap()};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyMap)}catch(e){}
+applyMap();renderGoal();
 
 /* ---------- Install tip ---------- */
 (function(){
