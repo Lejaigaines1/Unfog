@@ -161,6 +161,13 @@ a.btn{text-decoration:none;text-align:center}
 .sw button{position:relative}
 .sw button i{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-style:normal}
 .sw button.lk,.qc.lk{opacity:.4}
+.probox{background:var(--bd);border-radius:16px;padding:14px;margin-bottom:6px}
+.probox.on{background:linear-gradient(135deg,rgba(108,75,214,.2),rgba(242,176,30,.2))}
+.probox b{font-family:'Fraunces',Georgia,serif;font-size:20px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:130px;margin-top:12px}
+.bcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:10px;color:var(--mut)}
+.bcol i{display:block;width:100%;background:var(--pu);border-radius:5px 5px 0 0;min-height:2px}
+.bcol b{font-size:10px;color:var(--tx);min-height:12px}
 </style></head>
 <body>
 <div id="map"></div>
@@ -224,6 +231,7 @@ a.btn{text-decoration:none;text-align:center}
 <div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="st">My state</button><button data-sc="fr">Friends</button><button data-sc="tm">Team</button></div>
 <div class="seg" id="rkmet"><button data-met="mi">Miles</button><button data-met="bl">Blocks</button></div>
 <p class="rkm" id="rkinfo"></p>
+<p class="rkm" id="rkprize"></p>
 <div id="rklist"></div>
 <div id="rkx"></div>
 <p class="rkm">Others see only your display name, state, and totals. Your location and routes are never shared.</p>
@@ -255,9 +263,11 @@ a.btn{text-decoration:none;text-align:center}
 </div></div>
 
 <div class="sheet" id="listsheet" hidden><div>
+<div id="probox"></div>
 <h2>Streak and badges</h2><div id="bdg"></div>
 <h2 style="margin-top:22px">Personal records</h2><div id="recbox"></div>
 <button class="btn alt" id="recapshare">Share this month's recap</button>
+<h2 style="margin-top:22px">Stats</h2><div id="advstats"></div>
 <h2 style="margin-top:22px">Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
 <h2 style="margin-top:22px">Discoveries</h2><div id="dlist"></div>
@@ -281,6 +291,7 @@ a.btn{text-decoration:none;text-align:center}
 <button class="btn alt" id="invbtn">Invite a friend</button>
 <p class="rkm" id="invmsg" role="status"></p>
 <button class="btn alt" id="fbopen">Send feedback</button>
+<button class="btn alt" id="adminbtn" hidden>Owner dashboard</button>
 <button class="btn alt" id="esv">Edit survey</button>
 <button class="btn alt" id="chg">Edit character</button>
 <button class="btn alt" id="lclose">Close</button>
@@ -365,6 +376,22 @@ a.btn{text-decoration:none;text-align:center}
 <button class="btn alt" id="fbcancel">Cancel</button>
 </div></div>
 
+<div class="sheet" id="prosheet" hidden><div>
+<h2>Unfog Pro</h2>
+<p class="rkm" id="prosub"></p>
+<div id="properks"></div>
+<div id="proplans"></div>
+<button class="btn alt" id="proclose">Close</button>
+<p class="rkm">Subscriptions renew until cancelled. You can cancel any time in Manage subscription. See the Terms for details.</p>
+</div></div>
+
+<div class="sheet" id="adminsheet" hidden><div>
+<h2>Owner dashboard</h2>
+<div id="adminbody"></div>
+<button class="btn alt" id="adminrefresh">Refresh</button>
+<button class="btn alt" id="adminclose">Close</button>
+</div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -375,6 +402,7 @@ let S={paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('trailfog-real')||'{}'))}catch(e){}
 const DEF={style:'her',skin:'#f0c4a0',hair:'#4a2f23',top:'#d9577a',bottom:'#2d2a3a',acc:'none',aura:'none'};
 function dnum(){return Math.floor(Date.now()/864e5)}
+let PRO=false,PRO_INFO=null;const CFG={};
 function xpT(){let b=0;const w=S.bxw||{};for(const k in w)b+=+w[k]||0;return cells.size+b}
 function normChar(x){if(x&&typeof x==='object'&&x.style)return Object.assign({},DEF,x);if(x==='boy')return Object.assign({},DEF,{style:'him',skin:'#c68b5f',hair:'#2b1b12',top:'#2f8f83',bottom:'#3b5b92'});if(x==='girl')return Object.assign({},DEF);return null}
 S.char=normChar(S.char);
@@ -448,7 +476,7 @@ function renderStats(){
   const sec=w?Math.floor((Date.now()-cur.t0)/1000):0,h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
   $('#clk').hidden=!w;$('#clk').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');
   $('#mi').textContent=mi.toFixed(2);$('#mn').textContent=Math.round(mins);$('#cal').textContent=Math.round(cal);
-  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks'+(streak()>=2?' · 🔥'+streak():'');$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(xpT()%25)/25*100+'%';renderGoal();
+  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks'+(streak()>=2?' · 🔥'+streak():'');$('#lv').textContent='LVL '+lvl()+(PRO?' ★ PRO':'');$('#xp').style.width=(xpT()%25)/25*100+'%';renderGoal();
 }
 
 function shade(h,f){const n=parseInt(h.slice(1),16),k=1-f;return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
@@ -468,8 +496,9 @@ function fig(c){
   let head;
   if(st==='him')head='<path d="M-9 36 Q-10 47 -4 47 L-2 40Z" fill="'+hr+'"/><circle cx="3" cy="41" r="11" fill="'+sk+'"/><path d="M-8 38 Q-6 25 6 26 Q16 27 15 37Z" fill="'+td+'"/><path d="M12 36 L26 38 L13 40Z" fill="'+shade(tp,.38)+'"/>'+eye;
   else head='<path d="M-6 38 Q-24 40 -20 62 Q-12 52 -7 46Z" fill="'+hr+'"/><circle cx="3" cy="41" r="11" fill="'+sk+'"/><path d="M-8 40 Q-6 24 6 27 Q16 29 14 38 Q8 32 -2 36 Q-6 38 -8 40Z" fill="'+hr+'"/>'+(run?'<path d="M-8 36 Q3 30 14 35" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':'')+eye;
-  const body=bA+leg('lgA',run?'M0 0 L-2 30 L-5 60':'M0 0 L-3 30 L-6 60',run?-12:-13)+leg('lgB',run?'M0 0 L2 30 L5 60':'M0 0 L3 30 L6 60',run?-1:-1)+torso+fA+neck+head;
-  const AC={band:'<path d="M-8 33 Q3 28 14 33" fill="none" stroke="#e5484d" stroke-width="3.5" stroke-linecap="round"/>',shades:'<rect x="2" y="38" width="15" height="5" rx="2.5" fill="#111"/><line x1="2" y1="40" x2="-7" y2="39" stroke="#111" stroke-width="1.6"/>',crown:'<path d="M-5 30 L-4 22 L0 26 L3 20 L7 26 L11 22 L12 30Z" fill="#f2c230" stroke="#b8860b" stroke-width=".8"/>',halo:'<ellipse cx="3" cy="24" rx="11" ry="3" fill="none" stroke="#ffe27a" stroke-width="2.5"/>'}[c.acc]||'';
+  const BK={cape:'<path d="M-8 58 Q-28 92 -20 120 L-4 106Z" fill="#7b5bd6"/>',wings:'<path d="M-6 66 Q-36 36 -32 86 Q-18 82 -6 82Z" fill="#fff" stroke="#cfd3ff" stroke-width="1"/>'}[c.acc]||'';
+  const body=BK+bA+leg('lgA',run?'M0 0 L-2 30 L-5 60':'M0 0 L-3 30 L-6 60',run?-12:-13)+leg('lgB',run?'M0 0 L2 30 L5 60':'M0 0 L3 30 L6 60',run?-1:-1)+torso+fA+neck+head;
+  const AC={headphones:'<path d="M-8 40 Q3 22 14 40" fill="none" stroke="#222" stroke-width="3"/><rect x="-11" y="38" width="5" height="9" rx="2" fill="#e5484d"/><rect x="12" y="38" width="5" height="9" rx="2" fill="#e5484d"/>',band:'<path d="M-8 33 Q3 28 14 33" fill="none" stroke="#e5484d" stroke-width="3.5" stroke-linecap="round"/>',shades:'<rect x="2" y="38" width="15" height="5" rx="2.5" fill="#111"/><line x1="2" y1="40" x2="-7" y2="39" stroke="#111" stroke-width="1.6"/>',crown:'<path d="M-5 30 L-4 22 L0 26 L3 20 L7 26 L11 22 L12 30Z" fill="#f2c230" stroke="#b8860b" stroke-width=".8"/>',halo:'<ellipse cx="3" cy="24" rx="11" ry="3" fill="none" stroke="#ffe27a" stroke-width="2.5"/>'}[c.acc]||'';
   const au=c.aura&&c.aura!=='none'&&/^#[0-9a-f]{6}$/i.test(c.aura)?' style="filter:drop-shadow(0 0 6px '+c.aura+') drop-shadow(0 0 3px '+c.aura+')"':'';
   return '<svg viewBox="-34 20 68 156" aria-hidden="true"'+au+'><ellipse cx="0" cy="168" rx="24" ry="4" fill="#000" opacity=".18"/><g'+(run?' transform="rotate(6 0 100)"':'')+'>'+body+AC+'</g></svg>';
 }
@@ -521,8 +550,8 @@ function stopWalk(record){
   clearInterval(tm);try{wl&&wl.release()}catch(e){}wl=null;
   if(cur&&record){
     const mins=(Date.now()-cur.t0)/60000;S.min+=mins;
-    if(cur.mi>0)S.walks.unshift({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0});
-    S.walks=S.walks.slice(0,30);if(cur.mi>=0.05){qAdd('wk');recUpd({mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0})}qCheck();checkBadges(true);save();pushNow();
+    if(cur.mi>0)S.walks.unshift({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0,t:Date.now()});
+    S.walks=S.walks.slice(0,PRO?500:30);if(cur.mi>=0.05){qAdd('wk');recUpd({mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0})}qCheck();checkBadges(true);save();pushNow();
     stat('Walk saved: '+cur.mi.toFixed(2)+' miles, '+cur.nw+' new blocks.');
     showSummary({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,pts:cur.pts||[]});
   }
@@ -544,7 +573,7 @@ function drawPins(){
   S.pins.forEach(p=>{const ph=PA[pid(p)];markers.push(L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:'<div class="pinicon">'+EM[p.t]+'</div>',iconSize:[30,30]})}).addTo(map).bindPopup('<b>'+esc(p.n)+'</b><br>'+p.t+(p.nt?'<br>'+esc(p.nt):'')+(ph?'<br><img alt="" style="width:160px;border-radius:8px;margin-top:6px" src="'+ph+'">':'')))});
 }
 function renderLists(){
-  renderDisc();renderPriv();renderRecs();regUI();checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
+  renderDisc();renderPriv();renderRecs();regUI();renderAdv();proUI();checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
   $('#bdg').innerHTML='<div class="acct">'+(st?'🔥 <b>'+st+'-day streak</b>'+(done?'':'. Walk today to keep it going.'):'Walk today to start a streak.')+'</div><div class="bgrid">'+BADGES.map(b=>'<div class="bd'+(S.bd.includes(b[0])?'':' off')+'"><i>'+b[1]+'</i>'+b[2]+'</div>').join('')+'</div>';
   const PHA=phAll();
   $('#plist').innerHTML=S.pins.length?S.pins.map((p,i)=>{const ph=PHA[pid(p)];return `<div class="item">${ph?'<img class="th" alt="" src="'+ph+'">':''}<span>${EM[p.t]} <b>${esc(p.n)}</b><small>${p.t}${p.nt?' · '+esc(p.nt):''}</small></span><button data-f="${i}">Show</button><button data-e="${i}">Edit</button><button data-r="${i}" aria-label="Remove">✕</button></div>`}).join(''):'<p style="color:var(--mut);margin-top:8px">No pins yet. Tap 📍 to save a spot.</p>';
@@ -637,22 +666,22 @@ $('#rec').onclick=e=>{
 };
 drawPins();renderStats();
 const SKINS=[['#f6d7c0','Light'],['#f0c4a0','Fair'],['#d9a074','Tan'],['#c68b5f','Medium'],['#8d5a3b','Brown'],['#5a3825','Deep']];
-const HAIRS=[['#1d1410','Black'],['#4a2f23','Dark brown'],['#7a4a2a','Brown'],['#8c3b22','Auburn'],['#d9b26a','Blond'],['#b8b8c0','Gray'],['#ff6fb5','Pink',4],['#4aa8ff','Blue',7],['#8a5cff','Violet',10]];
-const ACCS=[['none','None',0],['band','Headband',3],['shades','Shades',6],['crown','Crown',15],['halo','Halo',25]];
-const AURAS=[['none','None',0],['#22e6c4','Mint',8],['#ffb020','Gold',12],['#ff4fd8','Pink',18],['#5aa0ff','Blue',30]];
-const TOPS=[['#d9577a','Pink'],['#d64545','Red'],['#f0a020','Orange'],['#2f8f83','Green'],['#3b78d8','Blue'],['#7b5bd6','Purple'],['#2a2a30','Black'],['#f1f1f1','White'],['#f2c230','Gold',5],['#22e6c4','Mint',8],['#ff4fd8','Neon pink',12]];
+const HAIRS=[['#1d1410','Black'],['#4a2f23','Dark brown'],['#7a4a2a','Brown'],['#8c3b22','Auburn'],['#d9b26a','Blond'],['#b8b8c0','Gray'],['#ff6fb5','Pink',4],['#4aa8ff','Blue',7],['#8a5cff','Violet',10],['#e6e6ff','Silver',0,'p'],['#00a6a6','Teal',0,'p']];
+const ACCS=[['none','None',0],['band','Headband',3],['shades','Shades',6],['crown','Crown',15],['halo','Halo',25],['headphones','Headphones',0,'p'],['cape','Cape',0,'p'],['wings','Wings',0,'p']];
+const AURAS=[['none','None',0],['#22e6c4','Mint',8],['#ffb020','Gold',12],['#ff4fd8','Pink',18],['#5aa0ff','Blue',30],['#b04aff','Violet',0,'p'],['#ff5a3c','Fire',0,'p']];
+const TOPS=[['#d9577a','Pink'],['#d64545','Red'],['#f0a020','Orange'],['#2f8f83','Green'],['#3b78d8','Blue'],['#7b5bd6','Purple'],['#2a2a30','Black'],['#f1f1f1','White'],['#f2c230','Gold',5],['#22e6c4','Mint',8],['#ff4fd8','Neon pink',12],['#e0b040','Pro gold',0,'p'],['#1f2a44','Midnight',0,'p']];
 const BOTS=[['#2d2a3a','Charcoal'],['#3b5b92','Jeans'],['#1d1d20','Black'],['#b59a6a','Khaki'],['#6b6f78','Gray']];
 const STYLES=[['her','Jacket and leggings'],['him','Hoodie and cap'],['run','Jogger']];
 let cd=Object.assign({},DEF);
-function swatches(id,arr,key){$(id).innerHTML=arr.map(a=>{const lk=a[2]&&lvl()<a[2];return '<button data-k="'+key+'" data-v="'+a[0]+'" data-need="'+(a[2]||0)+'" aria-label="'+a[1]+(lk?' (unlocks at level '+a[2]+')':'')+'" aria-pressed="'+(cd[key]===a[0])+'" class="'+(cd[key]===a[0]?'on':'')+(lk?' lk':'')+'" style="background:'+a[0]+'">'+(lk?'<i>🔒</i>':'')+'</button>'}).join('')}
+function swatches(id,arr,key){$(id).innerHTML=arr.map(a=>{const pr=a[3]==='p',lk=(a[2]&&lvl()<a[2])||(pr&&!PRO);return '<button data-k="'+key+'" data-v="'+a[0]+'" data-need="'+(a[2]||0)+'" data-pro="'+(pr?1:0)+'" aria-label="'+a[1]+(pr?' (Pro)':lk?' (unlocks at level '+a[2]+')':'')+'" aria-pressed="'+(cd[key]===a[0])+'" class="'+(cd[key]===a[0]?'on':'')+(lk?' lk':'')+'" style="background:'+a[0]+'">'+(lk?'<i>'+(pr?'⭐':'🔒')+'</i>':'')+'</button>'}).join('')}
 function renderCC(){
   $('#cstyle').innerHTML=STYLES.map(x=>'<button class="qc'+(cd.style===x[0]?' on':'')+'" aria-pressed="'+(cd.style===x[0])+'" data-st="'+x[0]+'">'+x[1]+'</button>').join('');
   swatches('#cskin',SKINS,'skin');swatches('#chair',HAIRS,'hair');swatches('#ctop',TOPS,'top');swatches('#cbot',BOTS,'bottom');swatches('#caura',AURAS,'aura');
-  $('#cacc').innerHTML=ACCS.map(x=>{const lk=x[2]&&lvl()<x[2];return '<button class="qc'+(cd.acc===x[0]?' on':'')+(lk?' lk':'')+'" aria-pressed="'+(cd.acc===x[0])+'" data-k="acc" data-v="'+x[0]+'" data-need="'+x[2]+'">'+(lk?'🔒 ':'')+x[1]+(lk?' · LVL '+x[2]:'')+'</button>'}).join('');
+  $('#cacc').innerHTML=ACCS.map(x=>{const pr=x[3]==='p',lk=(x[2]&&lvl()<x[2])||(pr&&!PRO);return '<button class="qc'+(cd.acc===x[0]?' on':'')+(lk?' lk':'')+'" aria-pressed="'+(cd.acc===x[0])+'" data-k="acc" data-v="'+x[0]+'" data-need="'+(x[2]||0)+'" data-pro="'+(pr?1:0)+'">'+(lk?(pr?'⭐ ':'🔒 '):'')+x[1]+(lk&&!pr?' · LVL '+x[2]:'')+(pr?' · Pro':'')+'</button>'}).join('');
   $('#cprev').className='pc prev walk'+(cd.style==='run'?' run':'');$('#cprev').innerHTML=fig(cd);
 }
 function openChar(){cd=Object.assign({},DEF,S.char||{});renderCC();$('#charsheet').hidden=false}
-$('#charsheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)cd.style=b.dataset.st;else if(b.dataset.k){const need=+b.dataset.need||0;if(need&&lvl()<need){pop('Unlocks at level '+need);return}cd[b.dataset.k]=b.dataset.v}else return;renderCC()};
+$('#charsheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)cd.style=b.dataset.st;else if(b.dataset.k){const need=+b.dataset.need||0;if(b.dataset.pro==='1'&&!PRO){openPro('This is a Pro cosmetic.');return}if(need&&lvl()<need){pop('Unlocks at level '+need);return}cd[b.dataset.k]=b.dataset.v}else return;renderCC()};
 $('#csave').onclick=()=>{S.char=Object.assign({},cd);save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else{afterSetup();stat('Your character is ready. Tap Start walk.')}};
 $('#chg').onclick=()=>{$('#listsheet').hidden=true;openChar()};
 function startFlow(){if(!S.char)openChar();else if(!S.prefs)openSurvey();else afterSetup()}
@@ -663,7 +692,7 @@ function mergeS(l,c){
   o.paths=uniq((c.paths||[]).concat(l.paths||[]),p=>JSON.stringify([p[0],p.length]));
   o.tc=Array.from(new Set((c.tc||[]).concat(l.tc||[])));
   o.pins=uniq((l.pins||[]).concat(c.pins||[]),p=>p.n+'|'+(+p.la).toFixed(4)+'|'+(+p.lo).toFixed(4));
-  o.walks=uniq((c.walks||[]).concat(l.walks||[]),w=>w.d+'|'+(+w.mi).toFixed(3)).slice(0,30);
+  o.walks=uniq((c.walks||[]).concat(l.walks||[]),w=>w.d+'|'+(+w.mi).toFixed(3)).slice(0,PRO?500:30);
   o.seen=Array.from(new Set((c.seen||[]).concat(l.seen||[]))).slice(-300);
   o.mi=Math.max(c.mi||0,l.mi||0);o.min=Math.max(c.min||0,l.min||0);o.cal=Math.max(c.cal||0,l.cal||0);
   o.char=normChar(c.char)||normChar(l.char);
@@ -680,6 +709,8 @@ function mergeS(l,c){
   o.lv=Object.assign({},c.lv||{});Object.keys(l.lv||{}).forEach(k=>{o.lv[k]=Math.max(o.lv[k]||0,l.lv[k])});
   o.bxw=Object.assign({},c.bxw||{});Object.keys(l.bxw||{}).forEach(k=>{o.bxw[k]=Math.max(o.bxw[k]||0,l.bxw[k])});
   o.regrow=l.regrow!==undefined?l.regrow:c.regrow;
+  o.fzd=Array.from(new Set((c.fzd||[]).concat(l.fzd||[]))).sort().slice(-60);o.fzw=[c.fzw,l.fzw].filter(Boolean).sort().pop();
+  if(l.rtw&&c.rtw)o.rtw=l.rtw.w>c.rtw.w?l.rtw:c.rtw.w>l.rtw.w?c.rtw:{w:l.rtw.w,n:Math.max(l.rtw.n||0,c.rtw.n||0)};else o.rtw=l.rtw||c.rtw;
   {const a=l.rec||{},b=c.rec||{},r={};['lw','bd','bw','bn','ls'].forEach(k=>{r[k]=Math.max(a[k]||0,b[k]||0)});r.bp=(a.bp&&b.bp)?Math.min(a.bp,b.bp):(a.bp||b.bp||0);o.rec=r}
   if(l.q&&c.q)o.q=l.q.w>c.q.w?l.q:c.q.w>l.q.w?c.q:{w:l.q.w,fd:Math.max(l.q.fd||0,c.q.fd||0),wk:Math.max(l.q.wk||0,c.q.wk||0),pn:Math.max(l.q.pn||0,c.q.pn||0),dy:Array.from(new Set((l.q.dy||[]).concat(c.q.dy||[]))),cl:Array.from(new Set((l.q.cl||[]).concat(c.q.cl||[]))),nt:Array.from(new Set((l.q.nt||[]).concat(c.q.nt||[])))};
   else o.q=l.q||c.q;
@@ -697,7 +728,7 @@ async function pullMerge(){
     if(r.error)throw r.error;
     const c=r.data&&r.data.data;
     if(c&&Object.keys(c).length){S=mergeS(S,c);try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}rebuild()}
-    canPush=true;return true;
+    canPush=true;loadPro();checkAdmin();return true;
   }catch(e){syncMsg='Could not load your cloud progress. Check your connection.';return false}
 }
 async function pushNow(){
@@ -751,6 +782,7 @@ $('#acct').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='asin'){$('#listsheet').hidden=true;openAuth('up')}
   else if(b.id==='adel'){
+    if(PRO&&!(PRO_INFO&&PRO_INFO.cancel_at_period_end)){alert('You have an active Unfog Pro subscription. Open Unfog Pro and tap Manage subscription to cancel it first, so you are not charged again. Then you can delete your account.');return}
     if(!confirm('Delete your account? Your cloud data, ranks, and friends will be permanently removed.'))return;
     if(!confirm('This cannot be undone. Delete everything?'))return;
     b.disabled=true;
@@ -812,6 +844,7 @@ async function renderRanks(){
   document.querySelectorAll('#rksc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===rkSc));
   document.querySelectorAll('#rkmet button').forEach(b=>b.classList.toggle('on',b.dataset.met===rkMet));
   X.innerHTML='';
+  $('#rkprize').textContent=rkPer==='mo'?'Monthly prizes are planned for Unfog Pro members on the global board'+(PRO?' (you are eligible)':'')+'. Official rules will be shared before the first prize.':'';
   if(!user||!sb){I.textContent='';L.innerHTML='<p class="rkm">Create an account to join the leaderboards and add friends.</p><button class="btn" id="rkjoin">Create account</button>';return}
   I.textContent=rkPer==='wk'?'Weekly ranks reset in '+wkLeft()+' day'+(wkLeft()===1?'':'s')+' (Monday, midnight UTC).':rkPer==='mo'?'Monthly ranks reset in '+daysLeft()+' day'+(daysLeft()===1?'':'s')+' (month ends at midnight UTC).':'All-time totals.';
   if(S.hide)I.textContent+=' You are hidden from public ranks.';
@@ -919,9 +952,9 @@ $('#rksheet').onchange=e=>{
 /* ---------- Streaks and badges ---------- */
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function today(){return ymd(new Date())}
-function markDay(){const t=today();S.days=S.days||[];if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}qDay()}
+function markDay(){const t=today();S.days=S.days||[];if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}qDay();applyFreeze()}
 function streak(){
-  const ds=new Set(S.days||[]);const d=new Date();let n=0;
+  const ds=new Set((S.days||[]).concat(S.fzd||[]));const d=new Date();let n=0;
   if(!ds.has(ymd(d)))d.setDate(d.getDate()-1);
   while(ds.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
   return n;
@@ -1135,8 +1168,8 @@ $('#hidebtn').onclick=async()=>{S.hide=!S.hide;save();renderPriv();if(user)await
 
 /* ---------- Legal ---------- */
 const LEGAL={
-privacy:['Privacy policy','<p>Draft. Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while you are using the app with Start walk on.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, and a walking-route service. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>'],
-terms:['Terms of use','<p>Draft. Last updated December 2026.</p><h3>Walk safely</h3><p>Pay attention to traffic and your surroundings. Do not look at your phone while crossing streets, and never use Unfog while driving. Stay out of private property and places that are closed or unsafe.</p><h3>Fair play</h3><p>Unfog counts walking and running only. Do not fake your location, use a vehicle, or use tools to inflate your stats. We may remove cheaters from leaderboards and withhold rewards.</p><h3>Your account and content</h3><p>Choose a display name that is not offensive or misleading. We may remove names or accounts that break these rules. You can report or block other users. Reviews and photos you post are visible to other signed-in users, must be about the place, and must not be offensive, misleading, or show other people or private information. We may remove them.</p><h3>Prizes</h3><p>Any prizes or contests will have their own official rules, which will be shared before they begin.</p><h3>No guarantees</h3><p>Unfog is provided as is. Location and map data can be inaccurate, and routes and suggestions may not be safe or open. You use the app at your own risk, and to the extent the law allows, we are not responsible for injuries or losses from using it.</p><h3>Changes</h3><p>We may update these terms. Continuing to use Unfog means you accept the new terms.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>']
+privacy:['Privacy policy','<p>Draft. Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while you are using the app with Start walk on.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, and a walking-route service. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>'],
+terms:['Terms of use','<p>Draft. Last updated December 2026.</p><h3>Walk safely</h3><p>Pay attention to traffic and your surroundings. Do not look at your phone while crossing streets, and never use Unfog while driving. Stay out of private property and places that are closed or unsafe.</p><h3>Fair play</h3><p>Unfog counts walking and running only. Do not fake your location, use a vehicle, or use tools to inflate your stats. We may remove cheaters from leaderboards and withhold rewards.</p><h3>Your account and content</h3><p>Choose a display name that is not offensive or misleading. We may remove names or accounts that break these rules. You can report or block other users. Reviews and photos you post are visible to other signed-in users, must be about the place, and must not be offensive, misleading, or show other people or private information. We may remove them.</p><h3>Unfog Pro</h3><p>Unfog Pro is an optional paid subscription processed by Stripe at the price shown when you subscribe. It renews automatically each month or year until you cancel. You can cancel any time from Manage subscription in the Unfog Pro screen, and you keep Pro until the end of the period you paid for. Refunds are handled case by case. We will give notice before any price change takes effect at your next renewal.</p><h3>Prizes</h3><p>Any prizes or contests, including any prize pool for Unfog Pro members, will have their own official rules, which will be shared before they begin. Prizes may not be available where prohibited by law.</p><h3>No guarantees</h3><p>Unfog is provided as is. Location and map data can be inaccurate, and routes and suggestions may not be safe or open. You use the app at your own risk, and to the extent the law allows, we are not responsible for injuries or losses from using it.</p><h3>Changes</h3><p>We may update these terms. Continuing to use Unfog means you accept the new terms.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>']
 };
 function openLegal(k){$('#legtitle').textContent=LEGAL[k][0];$('#legbody').innerHTML=LEGAL[k][1];$('#legalsheet').hidden=false}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b)openLegal(b.dataset.legal)});
@@ -1297,10 +1330,15 @@ async function suggestRoute(min){
     map.fitBounds(routeLine.getBounds?routeLine.getBounds():pts,{padding:[40,40]});
     const mi=rt.distance/1609.34;
     $('#rtxt').textContent='Loop: '+mi.toFixed(1)+' mi, about '+Math.round(rt.distance/80)+' min';$('#rpill').hidden=false;
+    if(!PRO){const w=weekKey();if(!S.rtw||S.rtw.w!==w)S.rtw={w,n:0};S.rtw.n++;save()}
     stat('Follow the dotted line. It leads through blocks you have not unlocked.');
   }catch(e){stat('Could not plan a route right now. Check your connection and try again.')}
 }
-$('#rtseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#listsheet').hidden=true;suggestRoute(+b.dataset.rt)};
+$('#rtseg').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;$('#listsheet').hidden=true;
+  if(!PRO){const w=weekKey();if(!S.rtw||S.rtw.w!==w)S.rtw={w,n:0};if(S.rtw.n>=3){openPro('Free plan: 3 suggested walks a week. Unfog Pro is unlimited.');return}}
+  suggestRoute(+b.dataset.rt);
+};
 $('#rclr').onclick=clearRoute;
 
 /* ---------- Weather and daylight ---------- */
@@ -1362,7 +1400,7 @@ const QP={
 function qEns(){const w=weekKey();if(!S.q||S.q.w!==w)S.q={w,fd:0,wk:0,pn:0,dy:[],cl:[],nt:[]};return S.q}
 function qAdd(k,n){const q=qEns();q[k]=(q[k]||0)+(n===undefined?1:n)}
 function qDay(){const q=qEns(),t=today();if(!q.dy.includes(t))q.dy.push(t)}
-function qWeek(){const h=Array.from(weekKey()).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return [['mi3','mi6'][h%2],['bl30','bl80'][(h>>>1)%2],['fd2','fd4','wk3','dy4','pn2'][(h>>>2)%5]]}
+function qWeek(){const h=Array.from(weekKey()).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),P=['fd2','fd4','wk3','dy4','pn2'],r=[['mi3','mi6'][h%2],['bl30','bl80'][(h>>>1)%2],P[(h>>>2)%5]];if(PRO)r.push(P[((h>>>2)+2)%5]);return r}
 function qCheck(){const q=qEns();qWeek().forEach(id=>{const d=QP[id];if(d[3]()>=d[1]&&!q.nt.includes(id)){q.nt.push(id);setTimeout(()=>pop('Quest complete!'),1400)}})}
 function renderQuests(){
   const q=qEns();
@@ -1703,6 +1741,119 @@ $('#plclose').onclick=()=>$('#placessheet').hidden=true;
 $('#plrefresh').onclick=()=>loadPlaces(true);
 $('#plseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;plF=b.dataset.pf;renderPlaces()};
 $('#pllist').onclick=e=>{const c=e.target.closest('.pcard');if(c)openPlace(c.dataset.pid)};
+
+/* ================= Unfog Pro ================= */
+const PRO_PERKS=[['🧊','One streak freeze every week'],['🎨','Exclusive outfits, accessories, and auras'],['🗺️','Unlimited suggested walks and your full walk history'],['📊','Advanced stats and weekly charts'],['🏆','Eligible for the monthly prize pool'],['⚡','A 4th weekly quest and early access to new features'],['⭐','Pro badge next to your level']];
+const fmtDate=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+function proUntil(){return PRO_INFO&&PRO_INFO.current_period_end?Date.parse(PRO_INFO.current_period_end):0}
+async function loadCfg(){
+  if(!sb)return;
+  try{const r=await sb.from('app_config').select('key,value');if(!r.error&&r.data)r.data.forEach(x=>{CFG[x.key]=x.value})}catch(e){}
+}
+let proTries=0;
+async function loadPro(){
+  if(!sb||!user){PRO=false;PRO_INFO=null;proUI();return}
+  try{
+    const r=await sb.from('subscriptions').select('status,plan,current_period_end,cancel_at_period_end').eq('user_id',user.id).maybeSingle();
+    if(r.error)throw r.error;
+    PRO_INFO=r.data||null;
+    PRO=!!(PRO_INFO&&/^(active|trialing|past_due)$/.test(PRO_INFO.status)&&proUntil()>Date.now());
+  }catch(e){}
+  let waiting=false;try{waiting=localStorage.getItem('unfog-pro-poll')==='1'}catch(e){}
+  if(PRO){
+    if(waiting){try{localStorage.removeItem('unfog-pro-poll')}catch(e){}pop('Welcome to Unfog Pro!')}
+    applyFreeze();
+  }else if(waiting&&proTries<10){proTries++;setTimeout(loadPro,3000)}
+  proUI();
+}
+function frzLine(){return PRO?(S.fzw===weekKey()?'🧊 Streak freeze used this week':'🧊 Streak freeze ready'):''}
+function proUI(){
+  renderStats();
+  const b=$('#probox');if(!b)return;
+  b.innerHTML=PRO?'<div class="probox on"><b>⭐ Unfog Pro</b><div class="rkm">'+(PRO_INFO&&PRO_INFO.cancel_at_period_end?'Ends ':'Renews ')+fmtDate(proUntil())+'</div><div class="rkm">'+frzLine()+'</div><button class="btn alt" id="proopen">View Pro</button></div>':'<div class="probox"><b>⭐ Unfog Pro</b><div class="rkm">Streak freezes, exclusive outfits, unlimited suggested walks, advanced stats, and monthly prize eligibility.</div><button class="btn" id="proopen">See Unfog Pro</button></div>';
+}
+function stripeUrl(base,extra){
+  if(!/^https:\/\/(buy|billing)\.stripe\.com\//.test(base||''))return '';
+  return base+(base.indexOf('?')>-1?'&':'?')+extra;
+}
+function openPro(note){
+  $('#prosub').textContent=note||(PRO?'You are a Pro member. Thank you!':'Everything in Unfog, plus:');
+  $('#properks').innerHTML=PRO_PERKS.map(x=>'<div class="item"><span>'+x[0]+' '+x[1]+'</span></div>').join('');
+  const pl=$('#proplans');
+  if(PRO){
+    const pu=stripeUrl(CFG.pro_portal,'prefilled_email='+encodeURIComponent((user&&user.email)||''));
+    pl.innerHTML=pu?'<a class="btn alt" id="proportal" target="_blank" rel="noopener" href="'+esc(pu)+'">Manage subscription</a>':'<p class="rkm">To change or cancel, contact support.</p>';
+  }else if(!user){
+    pl.innerHTML='<button class="btn" id="projoin">Create an account to subscribe</button>';
+  }else{
+    const ex='client_reference_id='+encodeURIComponent(user.id)+'&prefilled_email='+encodeURIComponent(user.email||'');
+    const m=stripeUrl(CFG.pro_link_month,ex),y=stripeUrl(CFG.pro_link_year,ex);
+    pl.innerHTML=(m||y)?(m?'<a class="btn" id="promonth" target="_blank" rel="noopener" href="'+esc(m)+'">Monthly · '+esc(CFG.pro_price_month||'$7.99')+'</a>':'')+(y?'<a class="btn alt" id="proyear" target="_blank" rel="noopener" href="'+esc(y)+'">Yearly · '+esc(CFG.pro_price_year||'$59.99')+' · best value</a>':'')+'<p class="rkm">Payment is handled securely by Stripe. After you pay, come back to this app. It can take a few seconds to unlock.</p>':'<p class="rkm">Unfog Pro is not open yet. Check back soon.</p>';
+    if(m||y){try{localStorage.setItem('unfog-pro-poll','1')}catch(e){}}
+  }
+  $('#prosheet').hidden=false;
+}
+$('#probox').onclick=e=>{if(e.target.closest('#proopen')){$('#listsheet').hidden=true;openPro()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-upsell]');if(b){$('#listsheet').hidden=true;openPro()}});
+$('#proclose').onclick=()=>$('#prosheet').hidden=true;
+$('#prosheet').addEventListener('click',e=>{if(e.target.closest('#projoin')){$('#prosheet').hidden=true;$('#listsheet').hidden=true;openAuth('up')}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)loadPro()});
+(function(){
+  try{if(new URLSearchParams(location.search).get('pro')==='1'){localStorage.setItem('unfog-pro-poll','1');history.replaceState(null,'',location.pathname)}}catch(e){}
+})();
+loadCfg();
+
+/* streak freeze */
+function applyFreeze(){
+  if(!PRO||S.fzw===weekKey())return;
+  const d1=new Date(),d2=new Date();d1.setDate(d1.getDate()-1);d2.setDate(d2.getDate()-2);
+  const ds=new Set((S.days||[]).concat(S.fzd||[])),y=ymd(d1);
+  if(ds.has(y)||!ds.has(ymd(d2)))return;
+  S.fzd=(S.fzd||[]).concat(y).slice(-60);S.fzw=weekKey();save();setTimeout(()=>pop('🧊 Streak freeze saved your streak'),800);
+}
+
+/* advanced stats */
+function renderAdv(){
+  const el=$('#advstats');if(!el)return;
+  if(!PRO){el.innerHTML='<div class="acct">📊 Weekly mileage charts, average pace, and totals. <button class="lnk" data-upsell="1">Unlock with Pro</button></div>';return}
+  const W=S.walks.filter(w=>w.t),mon=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+  const now=mon(Date.now()),wk=[];
+  for(let i=7;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-7*i);wk.push({t:d.getTime(),mi:0})}
+  W.forEach(w=>{const b=wk.find(x=>x.t===mon(w.t));if(b)b.mi+=w.mi});
+  const mx=Math.max(1,...wk.map(x=>x.mi)),mi=W.reduce((a,w)=>a+w.mi,0),mn=W.reduce((a,w)=>a+w.mn,0);
+  el.innerHTML='<div class="bars">'+wk.map(x=>{const d=new Date(x.t);return '<div class="bcol"><i style="height:'+Math.max(2,Math.round(x.mi/mx*100))+'%"></i><b>'+(x.mi?x.mi.toFixed(1):'')+'</b><span>'+(d.getMonth()+1)+'/'+d.getDate()+'</span></div>'}).join('')+'</div><div class="rkm">Miles per week, last 8 weeks. Charts fill in from walks recorded after this update.</div>'
+   +[['Walks counted',String(W.length)],['Average walk',W.length?(mi/W.length).toFixed(2)+' mi':'–'],['Average pace',mi>=0.1?fmtPaceV(mn/mi)+' /mi':'–']].map(x=>'<div class="item"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+}
+
+/* ---------- Owner dashboard ---------- */
+let ADMIN=false;
+async function checkAdmin(){
+  ADMIN=false;
+  if(sb&&user){try{const r=await sb.rpc('is_admin');ADMIN=!r.error&&r.data===true}catch(e){}}
+  const b=$('#adminbtn');if(b)b.hidden=!ADMIN;
+}
+async function openAdmin(){
+  $('#listsheet').hidden=true;$('#adminsheet').hidden=false;
+  const box=$('#adminbody');box.innerHTML='<p class="rkm">Loading…</p>';
+  try{
+    const r=await sb.rpc('admin_overview');if(r.error)throw r.error;
+    const d=r.data||{},n=v=>String(v==null?0:v),dt=s=>s?String(s).slice(0,10):'–';
+    const tiles=[[n(d.users),'users'],[n(d.new7),'new this week'],[n(d.active7),'active this week'],[n(d.pro_active),'Pro members'],['$'+Number(d.mrr||0).toFixed(2),'est. per month'],[n(d.pro_canceling),'ending soon']];
+    box.innerHTML='<div class="sgrid">'+tiles.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'
+     +'<p class="rkm">Pro plans: '+n(d.pro_month)+' monthly, '+n(d.pro_year)+' yearly. Money is estimated from subscriptions, before Stripe and store fees. For actual payouts see the Stripe dashboard.</p>'
+     +'<h3>Pro subscribers</h3>'+((d.subs||[]).length?d.subs.map(x=>'<div class="item"><span><b>'+esc(x.display_name||x.email||'Member')+'</b><small>'+esc(x.email||'')+' · '+esc(x.plan||'?')+' · '+esc(x.status||'')+(x.cancel_at_period_end?' · ends ':' · renews ')+esc(dt(x.current_period_end))+'</small></span></div>').join(''):'<p class="rkm">No subscribers yet.</p>')
+     +'<h3>Feedback</h3>'+((d.feedback||[]).length?d.feedback.map(x=>'<div class="rvi"><b>'+esc(x.kind||'')+'</b> <span class="rkm">'+esc(dt(x.created_at))+(x.email?' · '+esc(x.email):'')+'</span><div style="margin-top:4px">'+esc(x.message||'')+'</div></div>').join(''):'<p class="rkm">No feedback yet.</p>')
+     +'<h3>Reports</h3>'+((d.reports||[]).length?d.reports.map(x=>'<div class="item"><span><b>'+esc(x.target_name||'Unknown user')+'</b><small>'+esc(x.reason||'')+' · '+esc(dt(x.created_at))+(x.flagged?' · flagged':'')+'</small></span>'+(x.target_id?'<button data-flag="'+esc(x.target_id)+'" data-to="'+(x.flagged?0:1)+'">'+(x.flagged?'Unflag':'Flag')+'</button>':'')+'</div>').join('')+'<p class="rkm">Flagging hides a user from every leaderboard and prize list.</p>':'<p class="rkm">No reports.</p>');
+  }catch(e){box.innerHTML='<p class="rkm">Could not load the dashboard. Make sure the owner SQL has been run and this account is an admin.</p>'}
+}
+$('#adminbtn').onclick=openAdmin;
+$('#adminclose').onclick=()=>$('#adminsheet').hidden=true;
+$('#adminrefresh').onclick=openAdmin;
+$('#adminsheet').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-flag]');if(!b)return;
+  b.disabled=true;
+  try{const r=await sb.rpc('admin_flag',{target:b.dataset.flag,flag:b.dataset.to==='1'});if(r.error)throw r.error;await openAdmin()}catch(x){b.disabled=false;pop('Could not update')}
+});
 
 (function(){
   let seen=false;try{seen=localStorage.getItem('unfog-tip')==='1'}catch(e){}
