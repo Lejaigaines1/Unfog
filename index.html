@@ -11,11 +11,13 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--tx)}
-#map{position:absolute;inset:0}
+#map{position:absolute;inset:0;background:#0b1020}
 .top{position:absolute;z-index:500;top:calc(10px + env(safe-area-inset-top,0px));left:12px;background:var(--card);border-radius:999px;padding:8px 16px;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .top small{font:600 12px system-ui,sans-serif;color:var(--mut);margin-left:8px}
 .bar{position:absolute;z-index:500;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:22px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.28);max-width:480px;margin:0 auto}
-.lbl{font-size:12px;color:var(--mut);font-weight:700;margin:0 4px 6px}
+.lbl{font-size:12px;color:var(--mut);font-weight:700}
+.lblrow{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px}
+.clk{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:30px;line-height:1;color:var(--pu);font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .stats b{display:block;font-family:'Fraunces',Georgia,serif;font-size:21px}
 .stats span{font-size:11px;color:var(--mut)}
@@ -36,14 +38,36 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .item span{flex:1}.item small{display:block;color:var(--mut)}
 .item button{background:var(--bd);color:var(--tx);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}
 .pinicon{font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-.me{width:18px;height:18px;border-radius:50%;background:#6c4bd6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(108,75,214,.3)}
+.me{width:18px;height:18px;border-radius:50%;background:#22e6c4;border:3px solid #fff;animation:pulse 1.6s infinite}
 .leaflet-control-attribution{font-size:9px}
+.base{filter:invert(1) hue-rotate(190deg) saturate(.75) brightness(.92) contrast(1.08)}
+.lv{font:800 12px system-ui,sans-serif;background:#22e6c4;color:#06231a;border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:3px}
+.pop{position:absolute;z-index:600;left:50%;top:32%;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:34px;color:#22e6c4;text-shadow:0 0 14px #22e6c4;pointer-events:none;animation:rise 1.4s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,230,196,.6),0 0 16px #22e6c4}100%{box-shadow:0 0 0 18px rgba(34,230,196,0),0 0 16px #22e6c4}}
+@media(prefers-reduced-motion:reduce){.me{animation:none!important}.pop{animation:none!important}}
+
+.pc{position:relative;width:44px;height:60px}
+.pc svg{width:44px;height:60px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.pc.flip svg{transform:scaleX(-1)}
+.pc svg .l1,.pc svg .l2,.pc svg .a1,.pc svg .a2{transform-box:fill-box;transform-origin:50% 5%}
+.pc.walk{animation:bob .25s ease-in-out infinite alternate}
+.pc.walk .l1,.pc.walk .a2{animation:sw .5s ease-in-out infinite alternate}
+.pc.walk .l2,.pc.walk .a1{animation:sw .5s ease-in-out infinite alternate-reverse}
+@keyframes sw{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.ring{position:absolute;left:8px;bottom:0;width:28px;height:10px;border-radius:50%;background:rgba(34,230,196,.4);animation:ringp 1.6s infinite}
+@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(34,230,196,.6)}100%{box-shadow:0 0 0 14px rgba(34,230,196,0)}}
+.pc.prev{width:66px;height:90px}.pc.prev svg{width:66px;height:90px}
+.copts{display:flex;gap:12px;margin-top:14px}
+.copt{flex:1;background:var(--bd);color:var(--tx);border-radius:18px;padding:16px 8px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.pc.walk,.pc.walk *,.ring{animation:none!important}}
 </style></head>
 <body>
 <div id="map"></div>
-<div class="top">Unfog<small id="blk"></small></div>
+<div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small></div>
 <div class="bar">
-<div class="lbl" id="lbl">All time</div>
+<div class="lblrow"><div class="lbl" id="lbl">All time</div><div class="clk" id="clk" role="timer" aria-label="Walk time" hidden>0:00</div></div>
 <div class="stats">
 <div><b id="mi">0.0</b><span>Miles</span></div>
 <div><b id="mn">0</b><span>Minutes</span></div>
@@ -70,8 +94,14 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <div class="sheet" id="listsheet" hidden><div>
 <h2>Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
+<button class="btn alt" id="chg">Change character</button>
 <button class="btn alt" id="lclose">Close</button>
 <button class="btn alt" id="reset" style="font-size:14px">Reset all progress</button>
+</div></div>
+
+<div class="sheet" id="charsheet" hidden><div>
+<h2>Choose your character</h2>
+<div class="copts" id="copts"></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -86,12 +116,12 @@ const cells=new Set(S.cells);
 let cur=null,wid=null,last=null,pos=null,me=null,wl=null,tm=null;
 
 const map=L.map('map',{zoomControl:false}).setView([39.7466,-104.9937],15);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'base',attribution:'© OpenStreetMap contributors'}).addTo(map);
 
 const Fog=L.GridLayer.extend({createTile(c){
   const sz=this.getTileSize(),t=document.createElement('canvas');t.width=sz.x;t.height=sz.y;
-  const g=t.getContext('2d');g.fillStyle='rgba(15,18,32,.74)';g.fillRect(0,0,sz.x,sz.y);
-  g.globalCompositeOperation='destination-out';
+  const g=t.getContext('2d');g.fillStyle='rgba(6,9,22,.86)';g.fillRect(0,0,sz.x,sz.y);
+  g.globalCompositeOperation='destination-out';g.shadowColor='#000';g.shadowBlur=24;
   const o=c.scaleBy(sz);
   cells.forEach(k=>{const p=k.split(','),i=+p[0],j=+p[1];
     const a=map.project([(i+1)*LS,j*LN],c.z),b=map.project([i*LS,(j+1)*LN],c.z);
@@ -107,27 +137,46 @@ function reveal(la,lo){
 const hav=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),q=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const stat=m=>$('#status').textContent=m;
 
+const lvl=()=>1+Math.floor(cells.size/25);
+function pop(t){const d=document.createElement('div');d.className='pop';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
 function renderStats(){
   const w=cur,mi=w?cur.mi:S.mi,mins=w?(Date.now()-cur.t0)/60000:S.min,cal=w?cur.mi*CAL:S.cal;
   $('#lbl').textContent=w?'This walk':'All time';
+  const sec=w?Math.floor((Date.now()-cur.t0)/1000):0,h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
+  $('#clk').hidden=!w;$('#clk').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');
   $('#mi').textContent=mi.toFixed(2);$('#mn').textContent=Math.round(mins);$('#cal').textContent=Math.round(cal);
-  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks unlocked';
+  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks';$('#lv').textContent='Lv '+lvl();
 }
 
+const SK='#f2c8a2';
+const FACE='<circle cx="22" cy="14" r="8" fill="'+SK+'"/><circle cx="26" cy="15" r="1.2" fill="#222"/><circle cx="20" cy="15" r="1.2" fill="#222"/>';
+const ARMS='<rect class="a1" x="11" y="23" width="4" height="13" rx="2" fill="'+SK+'"/><rect class="a2" x="29" y="23" width="4" height="13" rx="2" fill="'+SK+'"/>';
+const LEGS='<g class="l1"><rect x="16" y="36" width="5" height="17" rx="2.5" fill="'+SK+'"/><rect x="15" y="50" width="7" height="4" rx="2" fill="#fff"/></g><g class="l2"><rect x="23" y="36" width="5" height="17" rx="2.5" fill="'+SK+'"/><rect x="22" y="50" width="7" height="4" rx="2" fill="#fff"/></g>';
+const SPR={
+ girl:'<svg viewBox="0 0 44 60" aria-hidden="true"><ellipse cx="22" cy="56" rx="10" ry="3" fill="rgba(0,0,0,.35)"/><ellipse cx="22" cy="14" rx="10" ry="11" fill="#3b2417"/><path d="M30 12 Q41 14 37 29 Q33 21 29 18Z" fill="#3b2417"/>'+LEGS+'<path d="M14 22 H30 L35 42 H9 Z" fill="#ff5fa2"/>'+ARMS+FACE+'<path d="M14 12 Q22 3 30 12 Q22 8 14 12Z" fill="#3b2417"/><circle cx="30" cy="11" r="3" fill="#ffd166"/></svg>',
+ boy:'<svg viewBox="0 0 44 60" aria-hidden="true"><ellipse cx="22" cy="56" rx="10" ry="3" fill="rgba(0,0,0,.35)"/>'+LEGS+'<rect x="14" y="22" width="16" height="15" rx="4" fill="#22e6c4"/><rect x="14" y="33" width="16" height="7" rx="2" fill="#2d4a9c"/>'+ARMS+FACE+'<path d="M13 13 Q13 3 22 3 Q31 3 31 13 Q27 8 22 9 Q17 8 13 13Z" fill="#2b1b12"/></svg>'
+};
+const mkIcon=()=>L.divIcon({className:'',html:'<div class="pc"><div class="ring"></div>'+SPR[S.char||'girl']+'</div>',iconSize:[44,60],iconAnchor:[22,54]});
 function setMe(la,lo){
-  pos=[la,lo];
-  if(!me)me=L.marker(pos,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}),zIndexOffset:1000}).addTo(map);
-  else me.setLatLng(pos);
+  const t=[la,lo];
+  if(!me){pos=t;me=L.marker(t,{icon:mkIcon(),zIndexOffset:1000}).addTo(map);return}
+  const from=pos.slice();pos=t;
+  const el=me.getElement(),pc=el&&el.querySelector('.pc'),dx=t[1]-from[1];
+  if(pc){if(Math.abs(dx)>1e-6)pc.classList.toggle('flip',dx<0);pc.classList.add('walk');clearTimeout(setMe.h);setMe.h=setTimeout(()=>pc.classList.remove('walk'),2000)}
+  const t0=performance.now();cancelAnimationFrame(setMe.r);
+  const f=n=>{const k=Math.min(1,(n-t0)/900);me.setLatLng([from[0]+(t[0]-from[0])*k,from[1]+(t[1]-from[1])*k]);if(k<1)setMe.r=requestAnimationFrame(f)};
+  setMe.r=requestAnimationFrame(f);
 }
 function onFix(p){
   const la=p.coords.latitude,lo=p.coords.longitude;
   if(p.coords.accuracy>60){stat('Weak GPS signal. Try moving outside.');return}
   const first=!pos;setMe(la,lo);
   if(first)map.setView(pos,17);
+  if(cur&&!first&&!map.getBounds().pad(-.25).contains(pos))map.panTo(pos);
   if(!cur)return;
   if(!last)last=pos.slice();
   else{const d=hav(last,pos);if(d>=300)last=pos.slice();else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;last=pos.slice()}}
-  const n=reveal(la,lo);cur.nw+=n;
+  const l0=lvl(),n=reveal(la,lo);cur.nw+=n;if(n){pop('+'+n+' blocks');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
   stat(n?n+' new blocks unlocked.':'GPS locked. Keep walking.');
   save();renderStats();
 }
@@ -189,8 +238,12 @@ $('#plist').onclick=e=>{
 $('#reset').onclick=()=>{
   if(!confirm('Reset all your progress?'))return;
   if(cur)stopWalk(false);
-  S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[]};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
+  S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[],char:S.char};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
 };
 drawPins();renderStats();
+$('#copts').innerHTML=['girl','boy'].map(k=>'<button class="copt" data-c="'+k+'"><div class="pc prev walk">'+SPR[k]+'</div>'+(k==='girl'?'Girl':'Boy')+'</button>').join('');
+$('#copts').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.char=b.dataset.c;save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;stat('Your character is ready. Tap Start walk.')};
+$('#chg').onclick=()=>{$('#listsheet').hidden=true;$('#charsheet').hidden=false};
+if(!S.char)$('#charsheet').hidden=false;
 </script>
 </body></html>
