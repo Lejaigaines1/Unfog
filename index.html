@@ -168,6 +168,17 @@ a.btn{text-decoration:none;text-align:center}
 .bcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:10px;color:var(--mut)}
 .bcol i{display:block;width:100%;background:var(--pu);border-radius:5px 5px 0 0;min-height:2px}
 .bcol b{font-size:10px;color:var(--tx);min-height:12px}
+.bd2{top:calc(166px + env(safe-area-inset-top,0px))}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bcard{background:var(--bd);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.bimg{height:104px;display:grid;place-items:center;font-size:34px;overflow:hidden}
+.bimg img{width:100%;height:100%;object-fit:cover;display:block}
+.bb{padding:8px 10px 10px;display:flex;flex-direction:column;flex:1}
+.bb b{font-family:'Fraunces',Georgia,serif;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.bnote{font-size:13px;margin-top:4px;line-height:1.3;overflow-wrap:anywhere}
+.bb .pad{font-size:12px;color:var(--mut);margin-top:4px}
+.bacts{display:flex;gap:4px;margin-top:auto;padding-top:8px}
+.bacts button,.bacts a{flex:1;background:var(--card);color:var(--tx);border-radius:999px;padding:7px 0;font-weight:700;font-size:12px;text-align:center;text-decoration:none}
 </style></head>
 <body>
 <div id="map"></div>
@@ -176,6 +187,7 @@ a.btn{text-decoration:none;text-align:center}
 <button class="rkb" id="ranks" aria-label="Leaderboard">🏆</button>
 <button class="rkb goalb" id="goalb" aria-label="Daily goal"></button>
 <button class="rkb pl1" id="placesb" aria-label="Places nearby">🧭</button>
+<button class="rkb bd2" id="boardb" aria-label="My board">🗂️</button>
 <div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small><div class="xpb"><i id="xp"></i></div></div>
 <div id="rec" hidden></div>
 <div class="bar">
@@ -268,7 +280,8 @@ a.btn{text-decoration:none;text-align:center}
 <h2 style="margin-top:22px">Personal records</h2><div id="recbox"></div>
 <button class="btn alt" id="recapshare">Share this month's recap</button>
 <h2 style="margin-top:22px">Stats</h2><div id="advstats"></div>
-<h2 style="margin-top:22px">Saved places</h2><div id="plist"></div>
+<h2 style="margin-top:22px">My board</h2>
+<button class="btn alt" id="bdopen2">Open my board</button>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
 <h2 style="margin-top:22px">Discoveries</h2><div id="dlist"></div>
 <h2 style="margin-top:22px">Explore</h2>
@@ -390,6 +403,15 @@ a.btn{text-decoration:none;text-align:center}
 <div id="adminbody"></div>
 <button class="btn alt" id="adminrefresh">Refresh</button>
 <button class="btn alt" id="adminclose">Close</button>
+</div></div>
+
+<div class="sheet" id="boardsheet" hidden><div>
+<h2>My board</h2>
+<p class="rkm" id="bdcount"></p>
+<div class="seg" id="bdseg"><button data-bf="">All</button><button data-bf="Food">Food</button><button data-bf="Shops">Shops</button><button data-bf="Sights">Sights</button></div>
+<div class="seg" id="bdsort"><button data-bs="new">Newest</button><button data-bs="near">Nearest</button></div>
+<div id="bdlist"></div>
+<button class="btn alt" id="bdclose">Close</button>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -575,18 +597,10 @@ function drawPins(){
 function renderLists(){
   renderDisc();renderPriv();renderRecs();regUI();renderAdv();proUI();checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
   $('#bdg').innerHTML='<div class="acct">'+(st?'🔥 <b>'+st+'-day streak</b>'+(done?'':'. Walk today to keep it going.'):'Walk today to start a streak.')+'</div><div class="bgrid">'+BADGES.map(b=>'<div class="bd'+(S.bd.includes(b[0])?'':' off')+'"><i>'+b[1]+'</i>'+b[2]+'</div>').join('')+'</div>';
-  const PHA=phAll();
-  $('#plist').innerHTML=S.pins.length?S.pins.map((p,i)=>{const ph=PHA[pid(p)];return `<div class="item">${ph?'<img class="th" alt="" src="'+ph+'">':''}<span>${EM[p.t]} <b>${esc(p.n)}</b><small>${p.t}${p.nt?' · '+esc(p.nt):''}</small></span><button data-f="${i}">Show</button><button data-e="${i}">Edit</button><button data-r="${i}" aria-label="Remove">✕</button></div>`}).join(''):'<p style="color:var(--mut);margin-top:8px">No pins yet. Tap 📍 to save a spot.</p>';
   $('#wlist').innerHTML=S.walks.length?S.walks.map(w=>`<div class="item"><span><b>${w.d}</b><small>${w.mi.toFixed(2)} mi, ${Math.round(w.mn)} min, ${w.nw} new blocks</small></span></div>`).join(''):'<p style="color:var(--mut);margin-top:8px">No walks yet.</p>';
 }
 $('#saved').onclick=()=>{renderLists();renderAcct();$('#listsheet').hidden=false};
 $('#lclose').onclick=()=>$('#listsheet').hidden=true;
-$('#plist').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.f){const p=S.pins[+b.dataset.f];map.setView([p.la,p.lo],18);$('#listsheet').hidden=true}
-  else if(b.dataset.e){$('#listsheet').hidden=true;openPinSheet(+b.dataset.e)}
-  else{const p=S.pins[+b.dataset.r];if(p)phSet(pid(p),null);S.pins.splice(+b.dataset.r,1);save();drawPins();renderLists()}
-};
 $('#reset').onclick=()=>{
   if(!confirm('Reset all your progress?'))return;
   if(cur)stopWalk(false);
@@ -1494,7 +1508,7 @@ function openPinSheet(i){
   $('#pinsheet').hidden=false;if(!p)$('#pname').focus();
 }
 $('#pin').onclick=()=>openPinSheet();
-$('#pcancel').onclick=()=>{$('#pinsheet').hidden=true;pEdit=null;pPh=undefined};
+$('#pcancel').onclick=()=>{$('#pinsheet').hidden=true;pEdit=null;pPh=undefined;if(bdBack){bdBack=false;renderBoard();$('#boardsheet').hidden=false}};
 $('#pphoto').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{pPh=await shrink(f,false);showPPrev(pPh)}catch(x){$('#pmsg').textContent='Could not read that photo.'}};
 $('#pphrm').onclick=()=>{pPh=null;showPPrev(null)};
 $('#psave').onclick=()=>{
@@ -1512,6 +1526,7 @@ $('#psave').onclick=()=>{
     save();stat('Pinned '+n+'.');
   }
   drawPins();$('#pinsheet').hidden=true;pEdit=null;pPh=undefined;
+  if(bdBack){bdBack=false;renderBoard();$('#boardsheet').hidden=false}
   if(full)pop('Photo did not fit on this phone');
 };
 
@@ -1656,6 +1671,7 @@ async function adStep(){
     }
   }catch(e){}
   p.ad=txt;ADC[p.id]=txt;
+  if(p.pin&&txt!=='Address not listed'){p.pin.ad=txt;save()}
   try{const ks=Object.keys(ADC);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete ADC[k]);localStorage.setItem('unfog-addr',JSON.stringify(ADC))}catch(e){}
   setAd(p.id,txt);
   setTimeout(adStep,1200);
@@ -1714,7 +1730,7 @@ $('#pdsheet').addEventListener('click',async e=>{
   else if(b.id==='pdjoin'){$('#pdsheet').hidden=true;$('#placessheet').hidden=true;openAuth('up')}
   else if(b.id==='pdsave'){
     const p=PD;
-    if(!S.pins.some(x=>x.n===p.n&&Math.abs(x.la-p.la)<.001)){S.pins.push({n:p.n,t:p.t,la:p.la,lo:p.lo});qAdd('pn');qCheck();save();drawPins();pop('Saved to your board')}
+    if(!S.pins.some(x=>x.n===p.n&&Math.abs(x.la-p.la)<.001)){S.pins.push(Object.assign({n:p.n,t:p.t,la:p.la,lo:p.lo},p.ad&&p.ad!=='Address not listed'&&p.ad!=='Finding address…'?{ad:p.ad}:{}));qAdd('pn');qCheck();save();drawPins();pop('Saved to your board')}
     else pop('Already on your board');
   }
   else if(b.dataset.s){rvStar=+b.dataset.s;document.querySelectorAll('#rvstars button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=rvStar))}
@@ -1853,6 +1869,48 @@ $('#adminsheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-flag]');if(!b)return;
   b.disabled=true;
   try{const r=await sb.rpc('admin_flag',{target:b.dataset.flag,flag:b.dataset.to==='1'});if(r.error)throw r.error;await openAdmin()}catch(x){b.disabled=false;pop('Could not update')}
+});
+
+/* ---------- My board ---------- */
+let bdF='',bdSort='new',bdBack=false;
+function hs(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(36)}
+const pinAid=p=>'pn'+hs(pid(p));
+function pinAddr(p){
+  const id=pinAid(p);
+  if(ADC[id]){if(ADC[id]!=='Address not listed'&&!p.ad){p.ad=ADC[id];save()}return}
+  if(adQ.length>=14||adQ.some(x=>x.id===id))return;
+  adQ.push({id,la:p.la,lo:p.lo,pin:p});
+  if(!adRun){adRun=true;adStep()}
+}
+function renderBoard(){
+  const PA=phAll();
+  let list=S.pins.map((p,i)=>({p,i})).filter(x=>!bdF||x.p.t===bdF);
+  if(bdSort==='near'&&pos)list.sort((a,b)=>hav(pos,[a.p.la,a.p.lo])-hav(pos,[b.p.la,b.p.lo]));else list.reverse();
+  document.querySelectorAll('#bdseg button').forEach(b=>b.classList.toggle('on',b.dataset.bf===bdF));
+  document.querySelectorAll('#bdsort button').forEach(b=>b.classList.toggle('on',b.dataset.bs===bdSort));
+  $('#bdcount').textContent=S.pins.length+(S.pins.length===1?' saved place':' saved places')+(bdF?' · showing '+list.length+' '+bdF.toLowerCase():'');
+  if(!list.length){
+    $('#bdlist').innerHTML='<div class="acct" style="margin-top:12px">'+(S.pins.length?'Nothing saved in this category yet.':'Your board is empty. Tap 📍 on the map to pin a spot, or open 🧭 Places and tap Save to my board.')+'</div><button class="btn" id="bdfind">Find places nearby</button>';
+    return;
+  }
+  $('#bdlist').innerHTML='<div class="pgrid">'+list.map(x=>{
+    const p=x.p,ph=PA[pid(p)],id=pinAid(p),ad=p.ad||(ADC[id]&&ADC[id]!=='Address not listed'?ADC[id]:'');
+    return '<div class="bcard"><div class="bimg" style="background:'+PPAL[p.t]+'">'+(ph?'<img alt="" src="'+ph+'">':EM[p.t])+'</div><div class="bb"><b>'+esc(p.n)+'</b><div class="pmeta">'+p.t+(pos?' · '+fmtD(hav(pos,[p.la,p.lo])):'')+'</div>'+(p.nt?'<div class="bnote">'+esc(p.nt)+'</div>':'')+'<div class="pad" data-pa="'+id+'">'+(ad?'📍 '+esc(ad):ADC[id]?'📍 Address not listed':'')+'</div><div class="bacts"><button data-bs2="'+x.i+'" aria-label="Show on map">Map</button><a target="_blank" rel="noopener" href="https://maps.apple.com/?daddr='+p.la+','+p.lo+'&dirflg=w">Go</a><button data-be="'+x.i+'" aria-label="Edit">Edit</button><button data-br="'+x.i+'" aria-label="Remove">✕</button></div></div></div>';
+  }).join('')+'</div>';
+  list.slice(0,60).forEach(x=>{if(!x.p.ad)pinAddr(x.p)});
+}
+function openBoard(){bdBack=false;renderBoard();$('#boardsheet').hidden=false}
+$('#boardb').onclick=openBoard;
+$('#bdopen2').onclick=()=>{$('#listsheet').hidden=true;openBoard()};
+$('#bdclose').onclick=()=>$('#boardsheet').hidden=true;
+$('#boardsheet').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.bf!==undefined){bdF=b.dataset.bf;renderBoard()}
+  else if(b.dataset.bs){if(b.dataset.bs==='near'&&!pos){pop('Tap 🎯 on the map first');return}bdSort=b.dataset.bs;renderBoard()}
+  else if(b.dataset.bs2!==undefined){const p=S.pins[+b.dataset.bs2];if(p){$('#boardsheet').hidden=true;map.setView([p.la,p.lo],18)}}
+  else if(b.dataset.be!==undefined){bdBack=true;$('#boardsheet').hidden=true;openPinSheet(+b.dataset.be)}
+  else if(b.dataset.br!==undefined){const p=S.pins[+b.dataset.br];if(!p||!confirm('Remove '+p.n+' from your board?'))return;phSet(pid(p),null);S.pins.splice(+b.dataset.br,1);save();drawPins();renderBoard()}
+  else if(b.id==='bdfind'){$('#boardsheet').hidden=true;$('#placesb').click()}
 });
 
 (function(){
