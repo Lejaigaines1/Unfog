@@ -87,6 +87,10 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .pop{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:20px;color:#fff;background:rgba(20,18,16,.88);padding:9px 18px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap;text-shadow:none}
 .tip{position:absolute;z-index:550;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top,0px));max-width:456px;margin:0 auto;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.28);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4}
 .tip button{background:var(--bd);color:var(--tx);border-radius:50%;width:32px;height:32px;flex:none}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bd{background:var(--bd);border-radius:14px;padding:10px 6px;text-align:center;font-size:11px;line-height:1.25;font-weight:600}
+.bd i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.bd.off{opacity:.4;filter:grayscale(1)}
 .rkb{position:absolute;z-index:500;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:20px}
 .seg{display:flex;gap:6px;margin-top:10px}
 .seg button{flex:1;padding:9px 4px;border-radius:12px;background:var(--bd);color:var(--tx);font-weight:700;font-size:13px}
@@ -147,7 +151,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 
 <div class="sheet" id="rksheet" hidden><div>
 <h2>Ranks</h2>
-<div class="seg" id="rkper"><button data-per="mo">This month</button><button data-per="all">All time</button></div>
+<div class="seg" id="rkper"><button data-per="wk">This week</button><button data-per="mo">This month</button><button data-per="all">All time</button></div>
 <div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="st">My state</button><button data-sc="fr">Friends</button></div>
 <div class="seg" id="rkmet"><button data-met="mi">Miles</button><button data-met="bl">Blocks</button></div>
 <p class="rkm" id="rkinfo"></p>
@@ -157,7 +161,8 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 </div></div>
 
 <div class="sheet" id="listsheet" hidden><div>
-<h2>Saved places</h2><div id="plist"></div>
+<h2>Streak and badges</h2><div id="bdg"></div>
+<h2 style="margin-top:22px">Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
 <h2 style="margin-top:22px">Account</h2><div id="acct" class="acct"></div>
 <button class="btn alt" id="esv">Edit survey</button>
@@ -247,7 +252,7 @@ function renderStats(){
   const sec=w?Math.floor((Date.now()-cur.t0)/1000):0,h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
   $('#clk').hidden=!w;$('#clk').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');
   $('#mi').textContent=mi.toFixed(2);$('#mn').textContent=Math.round(mins);$('#cal').textContent=Math.round(cal);
-  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks';$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(cells.size%25)/25*100+'%';
+  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks'+(streak()>=2?' · 🔥'+streak():'');$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(cells.size%25)/25*100+'%';
 }
 
 function shade(h,f){const n=parseInt(h.slice(1),16),k=1-f;return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
@@ -296,11 +301,11 @@ function onFix(p){
     const d=hav(last,pos),dt=(now-lastT)/1000;
     if(d>=6&&dt>0&&d/dt>MAXV){last=pos.slice();lastT=now;cur.fs=(cur.fs||0)+1;stat('Moving too fast to count. Unfog counts walking and running only.');return}
     if(d>=300){last=pos.slice();lastT=now}
-    else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;last=pos.slice();lastT=now}
+    else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;markDay();last=pos.slice();lastT=now}
   }
   const l0=lvl(),n=addTrail(la,lo);cur.nw+=n;if(n){pop('+1 block');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
   stat(n?n+' new blocks unlocked.':'GPS locked. Keep walking.');
-  save();renderStats();maybeRecommend();
+  checkBadges(true);save();renderStats();maybeRecommend();
 }
 function gpsErr(){stopWalk(false);stat('Location is blocked. Allow location access for this site in your browser settings.')}
 
@@ -319,7 +324,7 @@ function stopWalk(record){
   if(cur&&record){
     const mins=(Date.now()-cur.t0)/60000;S.min+=mins;
     if(cur.mi>0)S.walks.unshift({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0});
-    S.walks=S.walks.slice(0,30);save();pushNow();
+    S.walks=S.walks.slice(0,30);checkBadges(true);save();pushNow();
     stat('Walk saved: '+cur.mi.toFixed(2)+' miles, '+cur.nw+' new blocks.');
   }
   cur=null;last=null;queue=[];showing=null;$('#rec').hidden=true;
@@ -347,6 +352,8 @@ $('#psave').onclick=()=>{
   $('#pname').value='';$('#pinsheet').hidden=true;stat('Pinned '+n+'.');
 };
 function renderLists(){
+  checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
+  $('#bdg').innerHTML='<div class="acct">'+(st?'🔥 <b>'+st+'-day streak</b>'+(done?'':'. Walk today to keep it going.'):'Walk today to start a streak.')+'</div><div class="bgrid">'+BADGES.map(b=>'<div class="bd'+(S.bd.includes(b[0])?'':' off')+'"><i>'+b[1]+'</i>'+b[2]+'</div>').join('')+'</div>';
   $('#plist').innerHTML=S.pins.length?S.pins.map((p,i)=>`<div class="item"><span>${EM[p.t]} <b>${esc(p.n)}</b><small>${p.t}</small></span><button data-f="${i}">Show</button><button data-r="${i}">Remove</button></div>`).join(''):'<p style="color:var(--mut);margin-top:8px">No pins yet. Tap 📍 to save a spot.</p>';
   $('#wlist').innerHTML=S.walks.length?S.walks.map(w=>`<div class="item"><span><b>${w.d}</b><small>${w.mi.toFixed(2)} mi, ${Math.round(w.mn)} min, ${w.nw} new blocks</small></span></div>`).join(''):'<p style="color:var(--mut);margin-top:8px">No walks yet.</p>';
 }
@@ -465,8 +472,12 @@ function mergeS(l,c){
   o.char=normChar(c.char)||normChar(l.char);
   o.prefs=c.prefs||l.prefs;
   o.st=l.st||c.st;
+  o.days=Array.from(new Set((c.days||[]).concat(l.days||[]))).sort().slice(-400);
+  o.bd=Array.from(new Set((c.bd||[]).concat(l.bd||[])));
   if(c.mb&&l.mb)o.mb=c.mb.m>l.mb.m?c.mb:l.mb.m>c.mb.m?l.mb:{m:c.mb.m,mi:Math.min(c.mb.mi,l.mb.mi),bl:Math.min(c.mb.bl,l.mb.bl)};
   else o.mb=c.mb||l.mb;
+  if(c.wb&&l.wb)o.wb=c.wb.w>l.wb.w?c.wb:l.wb.w>c.wb.w?l.wb:{w:c.wb.w,mi:Math.min(c.wb.mi,l.wb.mi),bl:Math.min(c.wb.bl,l.wb.bl)};
+  else o.wb=c.wb||l.wb;
   return o;
 }
 function rebuild(){cells.clear();S.tc.forEach(k=>cells.add(k));fog.redraw();drawPins();renderStats();if(me)me.setIcon(mkIcon())}
@@ -543,7 +554,10 @@ $('#acct').onclick=async e=>{
 const STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 let geoTried=false,myCode=null,rkPer='mo',rkSc='all',rkMet='mi',rkTok=0;
 const curMonth=()=>new Date().toISOString().slice(0,7);
-function ensureMonth(){const m=curMonth();if(!S.mb||S.mb.m<m)S.mb={m,mi:S.mi,bl:S.tc.length}}
+function weekKey(){const d=new Date(),k=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-k)).toISOString().slice(0,10)}
+function wkLeft(){const d=new Date(),k=(d.getUTCDay()+6)%7;return Math.max(1,Math.ceil((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-k+7)-d)/864e5))}
+function ensureMonth(){const m=curMonth(),w=weekKey();if(!S.mb||S.mb.m<m)S.mb={m,mi:S.mi,bl:S.tc.length};if(!S.wb||S.wb.w<w)S.wb={w,mi:S.mi,bl:S.tc.length}}
+function wgain(){ensureMonth();return{mi:Math.max(0,S.mi-S.wb.mi),bl:Math.max(0,S.tc.length-S.wb.bl)}}
 function mgain(){ensureMonth();return{mi:Math.max(0,S.mi-S.mb.mi),bl:Math.max(0,S.tc.length-S.mb.bl)}}
 function daysLeft(){const n=new Date(),e=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+1,1);return Math.max(1,Math.ceil((e-n)/864e5))}
 async function detectState(la,lo){
@@ -562,9 +576,9 @@ async function syncStats(){
       if(r.error)throw r.error;
       if(r.data&&r.data.friend_code)myCode=r.data.friend_code;
     }
-    const g=mgain();
+    const g=mgain(),wg=wgain();
     for(let i=0;i<4;i++){
-      const row={user_id:user.id,display_name:((user.user_metadata&&user.user_metadata.display_name)||'Walker').slice(0,20),state:S.st||null,miles:+S.mi.toFixed(3),blocks:S.tc.length,month:S.mb.m,month_miles:+g.mi.toFixed(3),month_blocks:g.bl,updated_at:new Date().toISOString(),friend_code:myCode||newCode()};
+      const row={user_id:user.id,display_name:((user.user_metadata&&user.user_metadata.display_name)||'Walker').slice(0,20),state:S.st||null,miles:+S.mi.toFixed(3),blocks:S.tc.length,month:S.mb.m,month_miles:+g.mi.toFixed(3),month_blocks:g.bl,week:S.wb.w,week_miles:+wg.mi.toFixed(3),week_blocks:wg.bl,updated_at:new Date().toISOString(),friend_code:myCode||newCode()};
       const r=await sb.from('public_stats').upsert(row);
       if(!r.error){myCode=row.friend_code;return true}
       if(myCode||r.error.code!=='23505')throw r.error;
@@ -579,27 +593,32 @@ async function renderRanks(){
   document.querySelectorAll('#rkmet button').forEach(b=>b.classList.toggle('on',b.dataset.met===rkMet));
   X.innerHTML='';
   if(!user||!sb){I.textContent='';L.innerHTML='<p class="rkm">Create an account to join the leaderboards and add friends.</p><button class="btn" id="rkjoin">Create account</button>';return}
-  I.textContent=rkPer==='mo'?'Monthly ranks reset in '+daysLeft()+' day'+(daysLeft()===1?'':'s')+' (month ends at midnight UTC).':'All-time totals.';
+  I.textContent=rkPer==='wk'?'Weekly ranks reset in '+wkLeft()+' day'+(wkLeft()===1?'':'s')+' (Monday, midnight UTC).':rkPer==='mo'?'Monthly ranks reset in '+daysLeft()+' day'+(daysLeft()===1?'':'s')+' (month ends at midnight UTC).':'All-time totals.';
   L.innerHTML='<p class="rkm">Loading…</p>';
   try{
     await syncStats();if(tok!==rkTok)return;
-    const col=rkPer==='mo'?(rkMet==='mi'?'month_miles':'month_blocks'):(rkMet==='mi'?'miles':'blocks');
+    const col=rkPer==='wk'?(rkMet==='mi'?'week_miles':'week_blocks'):rkPer==='mo'?(rkMet==='mi'?'month_miles':'month_blocks'):(rkMet==='mi'?'miles':'blocks');
     const fr=await sb.from('friends').select('friend_id').eq('user_id',user.id);
     if(fr.error)throw fr.error;
     const fset=new Set(fr.data.map(x=>x.friend_id)),ids=[user.id].concat(Array.from(fset));
     const stateOk=rkSc!=='st'||S.st;
-    const filt=q=>{q=q.eq('flagged',false);if(rkPer==='mo')q=q.eq('month',curMonth());if(rkSc==='st')q=q.eq('state',S.st);if(rkSc==='fr')q=q.in('user_id',ids);else q=q.gt(col,0);return q};
+    const filt=q=>{q=q.eq('flagged',false);if(rkPer==='mo')q=q.eq('month',curMonth());if(rkPer==='wk')q=q.eq('week',weekKey());if(rkSc==='st')q=q.eq('state',S.st);if(rkSc==='fr')q=q.in('user_id',ids);else q=q.gt(col,0);return q};
     let rows=[];
     if(stateOk){
-      const r=await filt(sb.from('public_stats').select('user_id,display_name,state,miles,blocks,month_miles,month_blocks')).order(col,{ascending:false}).limit(50);
+      const r=await filt(sb.from('public_stats').select('user_id,display_name,state,miles,blocks,month_miles,month_blocks,week_miles,week_blocks')).order(col,{ascending:false}).limit(50);
       if(r.error)throw r.error;rows=r.data;
     }
     if(tok!==rkTok)return;
     const fmt=v=>rkMet==='mi'?(+v).toFixed(1)+' mi':Math.round(+v)+' blocks';
-    const g=mgain(),mine=rkPer==='mo'?(rkMet==='mi'?g.mi:g.bl):(rkMet==='mi'?S.mi:S.tc.length);
+    const g=mgain(),wg=wgain(),mine=rkPer==='wk'?(rkMet==='mi'?wg.mi:wg.bl):rkPer==='mo'?(rkMet==='mi'?g.mi:g.bl):(rkMet==='mi'?S.mi:S.tc.length);
     let h='';
     if(rkSc==='st'&&!S.st)h='<p class="rkm">Pick your state below to see your state leaderboard.</p>';
     else if(!rows.length)h='<p class="rkm">'+(rkSc==='fr'?'Add friends with their code to compete with them.':'Nobody is on this board yet. Take a walk to be first.')+'</p>';
+    if(rkSc==='fr'&&rkPer!=='all'&&rows.length>1){
+      const mi_=rows.findIndex(x=>x.user_id===user.id);
+      if(mi_>0){const a=rows[mi_-1],df=Math.max(0,+a[col]-mine);h='<div class="acct">Walk <b>'+(rkMet==='mi'?df.toFixed(1)+' more mi':Math.ceil(df)+' more blocks')+'</b> to pass <b>'+esc(a.display_name||'Walker')+'</b>.</div>'+h}
+      else if(mi_===0){const a=rows[1],df=Math.max(0,mine-(+a[col]));h='<div class="acct">You are in the lead. <b>'+esc(a.display_name||'Walker')+'</b> is '+(rkMet==='mi'?df.toFixed(1)+' mi':Math.round(df)+' blocks')+' behind.</div>'+h}
+    }
     const medal=['🥇','🥈','🥉'];
     h+=rows.map((x,i)=>{
       const me=x.user_id===user.id;
@@ -657,6 +676,38 @@ $('#rksheet').onclick=async e=>{
 $('#rksheet').onchange=e=>{
   if(e.target.id==='rkst'){S.st=e.target.value||undefined;save();renderRanks()}
 };
+
+
+/* ---------- Streaks and badges ---------- */
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return ymd(new Date())}
+function markDay(){const t=today();S.days=S.days||[];if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
+function streak(){
+  const ds=new Set(S.days||[]);const d=new Date();let n=0;
+  if(!ds.has(ymd(d)))d.setDate(d.getDate()-1);
+  while(ds.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const BADGES=[
+ ['first','👟','First walk',()=>S.walks.length>=1],
+ ['mi1','🚶','1 mile',()=>S.mi>=1],
+ ['mi10','🏃','10 miles',()=>S.mi>=10],
+ ['mi50','🥾','50 miles',()=>S.mi>=50],
+ ['mi100','🏅','100 miles',()=>S.mi>=100],
+ ['b100','🗺️','100 blocks',()=>S.tc.length>=100],
+ ['b500','🧭','500 blocks',()=>S.tc.length>=500],
+ ['lv5','⭐','Level 5',()=>lvl()>=5],
+ ['lv10','🌟','Level 10',()=>lvl()>=10],
+ ['s3','🔥','3-day streak',()=>streak()>=3],
+ ['s7','🔥','7-day streak',()=>streak()>=7],
+ ['s30','🏆','30-day streak',()=>streak()>=30],
+ ['pin5','📌','5 saved places',()=>S.pins.length>=5]
+];
+function checkBadges(announce){
+  S.bd=S.bd||[];let n=0;
+  BADGES.forEach(b=>{if(!S.bd.includes(b[0])&&b[3]()){S.bd.push(b[0]);n++;if(announce)setTimeout(()=>pop('Badge: '+b[2]),900+n*1600)}});
+  return n;
+}
 
 /* ---------- Install tip ---------- */
 (function(){
