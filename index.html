@@ -4,14 +4,14 @@
 <meta name="theme-color" content="#14284b">
 <title>Unfog</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Lilita+One&display=swap">
 <style>
 :root{--card:#fff;--tx:#141210;--mut:#6f6a64;--bd:#e8e3dc;--btn:#141210;--btnt:#fff;--pu:#6c4bd6}
 @media(prefers-color-scheme:dark){:root{--card:#1e1b22;--tx:#f4f1f8;--mut:#a29cac;--bd:#2d2933;--btn:#f4f1f8;--btnt:#121014;--pu:#a58bff}}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--tx)}
-#map{position:absolute;inset:0;background:#0b1020}
+#map{position:absolute;inset:0;background:#8fd3ff}
 .top{position:absolute;z-index:500;top:calc(10px + env(safe-area-inset-top,0px));left:12px;background:var(--card);border-radius:999px;padding:8px 16px;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .top small{font:600 12px system-ui,sans-serif;color:var(--mut);margin-left:8px}
 .bar{position:absolute;z-index:500;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:22px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.28);max-width:480px;margin:0 auto}
@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .pinicon{font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .me{width:18px;height:18px;border-radius:50%;background:#22e6c4;border:3px solid #fff;animation:pulse 1.6s infinite}
 .leaflet-control-attribution{font-size:9px}
-.base{filter:invert(1) hue-rotate(190deg) saturate(.75) brightness(.92) contrast(1.08)}
+.base{filter:saturate(1.9) contrast(1.1) brightness(1.04)}
 .lv{font:800 12px system-ui,sans-serif;background:#22e6c4;color:#06231a;border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:3px}
 .pop{position:absolute;z-index:600;left:50%;top:32%;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:34px;color:#22e6c4;text-shadow:0 0 14px #22e6c4;pointer-events:none;animation:rise 1.4s ease-out forwards}
 @keyframes rise{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
@@ -62,10 +62,33 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .copts{display:flex;gap:12px;margin-top:14px}
 .copt{flex:1;background:var(--bd);color:var(--tx);border-radius:18px;padding:16px 8px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.pc.walk,.pc.walk *,.ring{animation:none!important}}
+
+.top,.stats b,.sheet h2,.clk,.pop{font-family:'Lilita One','Fraunces',Impact,sans-serif;font-weight:400}
+.top{background:#ffd23f;color:#111;border:3px solid #111;box-shadow:3px 3px 0 #111;font-style:italic;letter-spacing:.5px;border-radius:18px;padding:8px 14px}
+.top small{color:#3a2a00;font-style:normal}
+.lv{background:#7b3fe4;color:#fff;border:2px solid #111;font-style:normal}
+.xpb{height:8px;background:#111;border-radius:4px;margin-top:5px;overflow:hidden}
+.xpb i{display:block;height:100%;width:0;background:#a97bff;transition:width .4s}
+.bar{--tx:#111;--mut:#555;--bd:#e3e3e3;--card:#fff;--btn:#111;--btnt:#fff;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111}
+.go{background:#3ddc5a;color:#111;border:3px solid #111;box-shadow:0 4px 0 #111;font-family:'Lilita One',Impact,sans-serif;font-weight:400;font-size:21px;text-transform:uppercase;font-style:italic;letter-spacing:.5px}
+.go.stop{background:#ff4d4d;color:#111}
+.ic{background:#4cc3ff;border:3px solid #111;box-shadow:0 3px 0 #111}
+.clk{color:#7b3fe4}
+.pop{color:#ffd23f;-webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:3px 3px 0 #111;font-style:italic;text-transform:uppercase}
+
+.sheet h3{font-family:'Lilita One',Impact,sans-serif;font-weight:400;font-size:18px;margin-top:18px}
+.chipsq{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.qc{border:2px solid #111;background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.qc.on{background:#ffd23f;color:#111}
+#rec{position:absolute;z-index:550;top:calc(86px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:456px;margin:0 auto;background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;border-radius:18px;padding:12px 14px}
+#rec b{font-family:'Lilita One',Impact,sans-serif;font-weight:400}
+.rb{display:flex;gap:8px;margin-top:10px}
+.rb button{flex:1;padding:11px;border-radius:999px;border:3px solid #111;color:#111;font-weight:800;font-size:15px}
 </style></head>
 <body>
 <div id="map"></div>
-<div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small></div>
+<div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small><div class="xpb"><i id="xp"></i></div></div>
+<div id="rec" hidden></div>
 <div class="bar">
 <div class="lblrow"><div class="lbl" id="lbl">All time</div><div class="clk" id="clk" role="timer" aria-label="Walk time" hidden>0:00</div></div>
 <div class="stats">
@@ -94,6 +117,7 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <div class="sheet" id="listsheet" hidden><div>
 <h2>Saved places</h2><div id="plist"></div>
 <h2 style="margin-top:22px">Walk history</h2><div id="wlist"></div>
+<button class="btn alt" id="esv">Edit survey</button>
 <button class="btn alt" id="chg">Change character</button>
 <button class="btn alt" id="lclose">Close</button>
 <button class="btn alt" id="reset" style="font-size:14px">Reset all progress</button>
@@ -104,6 +128,14 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <div class="copts" id="copts"></div>
 </div></div>
 
+<div class="sheet" id="survey" hidden><div>
+<h2>Quick survey</h2>
+<p style="color:var(--mut);margin-top:6px;line-height:1.4">Pick what you like. While you walk, Unfog will suggest nearby spots that match, and you can save them to your board.</p>
+<div id="sgroups"></div>
+<button class="btn" id="sdone">Done</button>
+<button class="btn alt" id="sskip">Skip for now</button>
+</div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -112,15 +144,17 @@ const LS=.0015,LN=LS/Math.cos(39.74*Math.PI/180),CAL=95,EM={Food:'🍽️',Shops
 let S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('trailfog-real')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}};
+S.seen=S.seen||[];
 const cells=new Set(S.cells);
 let cur=null,wid=null,last=null,pos=null,me=null,wl=null,tm=null;
 
 const map=L.map('map',{zoomControl:false}).setView([39.7466,-104.9937],15);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'base',attribution:'© OpenStreetMap contributors'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',className:'base',attribution:'© CARTO'}).addTo(map);
 
 const Fog=L.GridLayer.extend({createTile(c){
   const sz=this.getTileSize(),t=document.createElement('canvas');t.width=sz.x;t.height=sz.y;
-  const g=t.getContext('2d');g.fillStyle='rgba(6,9,22,.86)';g.fillRect(0,0,sz.x,sz.y);
+  const g=t.getContext('2d');g.fillStyle='rgba(58,16,110,.80)';g.fillRect(0,0,sz.x,sz.y);
   g.globalCompositeOperation='destination-out';g.shadowColor='#000';g.shadowBlur=24;
   const o=c.scaleBy(sz);
   cells.forEach(k=>{const p=k.split(','),i=+p[0],j=+p[1];
@@ -145,7 +179,7 @@ function renderStats(){
   const sec=w?Math.floor((Date.now()-cur.t0)/1000):0,h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
   $('#clk').hidden=!w;$('#clk').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');
   $('#mi').textContent=mi.toFixed(2);$('#mn').textContent=Math.round(mins);$('#cal').textContent=Math.round(cal);
-  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks';$('#lv').textContent='Lv '+lvl();
+  $('#bk').textContent=w?cur.nw:cells.size;$('#blk').textContent=cells.size+' blocks';$('#lv').textContent='LVL '+lvl();$('#xp').style.width=(cells.size%25)/25*100+'%';
 }
 
 const SK='#f2c8a2';
@@ -178,7 +212,7 @@ function onFix(p){
   else{const d=hav(last,pos);if(d>=300)last=pos.slice();else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;last=pos.slice()}}
   const l0=lvl(),n=reveal(la,lo);cur.nw+=n;if(n){pop('+'+n+' blocks');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
   stat(n?n+' new blocks unlocked.':'GPS locked. Keep walking.');
-  save();renderStats();
+  save();renderStats();maybeRecommend();
 }
 function gpsErr(){stopWalk(false);stat('Location is blocked. Allow location access for this site in your browser settings.')}
 
@@ -200,7 +234,7 @@ function stopWalk(record){
     S.walks=S.walks.slice(0,30);save();
     stat('Walk saved: '+cur.mi.toFixed(2)+' miles, '+cur.nw+' new blocks.');
   }
-  cur=null;last=null;
+  cur=null;last=null;queue=[];showing=null;$('#rec').hidden=true;
   $('#go').textContent='Start walk';$('#go').classList.remove('stop');renderStats();
 }
 $('#go').onclick=()=>cur?stopWalk(true):startWalk();
@@ -238,12 +272,84 @@ $('#plist').onclick=e=>{
 $('#reset').onclick=()=>{
   if(!confirm('Reset all your progress?'))return;
   if(cur)stopWalk(false);
-  S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[],char:S.char};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
+  S={cells:[],mi:0,min:0,cal:0,pins:[],walks:[],char:S.char,prefs:S.prefs,seen:[]};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
+};
+const CATS=[
+{id:'burgers',label:'Burgers',t:'Food',s:[['cuisine','burger']]},
+{id:'pizza',label:'Pizza',t:'Food',s:[['cuisine','pizza']]},
+{id:'mexican',label:'Mexican',t:'Food',s:[['cuisine','mexican|tex-mex|taco']]},
+{id:'asian',label:'Asian',t:'Food',s:[['cuisine','chinese|japanese|thai|vietnamese|korean|asian|sushi|ramen|indian']]},
+{id:'coffee',label:'Coffee and bakery',t:'Food',s:[['amenity','^cafe$'],['shop','^bakery$']]},
+{id:'healthy',label:'Healthy and vegan',t:'Food',s:[['cuisine','salad|vegan|vegetarian|healthy']]},
+{id:'bbq',label:'BBQ and steak',t:'Food',s:[['cuisine','steak_house|barbecue|bbq']]},
+{id:'dessert',label:'Dessert',t:'Food',s:[['amenity','^ice_cream$'],['shop','^(pastry|confectionery|chocolate)$']]},
+{id:'thrift',label:'Thrift and vintage',t:'Shops',s:[['shop','^(second_hand|charity|antiques|vintage)$']]},
+{id:'clothes',label:'Clothing',t:'Shops',s:[['shop','^(clothes|shoes|boutique|fashion_accessories)$']]},
+{id:'books',label:'Books and music',t:'Shops',s:[['shop','^(books|music|musical_instrument|records)$']]},
+{id:'gifts',label:'Gifts and art',t:'Shops',s:[['shop','^(gift|art|craft|stationery)$']]},
+{id:'sports',label:'Sports and outdoors',t:'Shops',s:[['shop','^(sports|outdoor|bicycle)$']]},
+{id:'market',label:'Markets',t:'Shops',s:[['amenity','^marketplace$']]},
+{id:'parks',label:'Parks and nature',t:'Sights',s:[['leisure','^(park|garden|nature_reserve)$']]},
+{id:'museums',label:'Museums and art',t:'Sights',s:[['tourism','^(museum|gallery|artwork)$']]},
+{id:'landmarks',label:'Landmarks and views',t:'Sights',s:[['tourism','^(attraction|viewpoint)$'],['historic','.']]},
+{id:'shows',label:'Music and theater',t:'Sights',s:[['amenity','^(theatre|cinema|arts_centre)$']]},
+{id:'games',label:'Games and fun',t:'Sights',s:[['leisure','^(bowling_alley|amusement_arcade|escape_game|miniature_golf)$']]},
+{id:'nightlife',label:'Bars and nightlife',t:'Sights',s:[['amenity','^(bar|pub|nightclub)$']]}
+];
+const GROUPS=[['What food do you like?','Food'],['What kinds of stores?','Shops'],['What attractions?','Sights']];
+let sel=[],queue=[],showing=null,qLast=null,qT=0;
+function openSurvey(){
+  sel=(S.prefs||[]).slice();
+  $('#sgroups').innerHTML=GROUPS.map(g=>'<h3>'+g[0]+'</h3><div class="chipsq">'+CATS.filter(c=>c.t===g[1]).map(c=>'<button class="qc'+(sel.includes(c.id)?' on':'')+'" aria-pressed="'+sel.includes(c.id)+'" data-i="'+c.id+'">'+c.label+'</button>').join('')+'</div>').join('');
+  $('#survey').hidden=false;
+}
+$('#sgroups').onclick=e=>{const b=e.target.closest('.qc');if(!b)return;const i=b.dataset.i,k=sel.indexOf(i);if(k>-1)sel.splice(k,1);else sel.push(i);b.classList.toggle('on');b.setAttribute('aria-pressed',k===-1)};
+$('#sdone').onclick=()=>{S.prefs=sel.slice();save();$('#survey').hidden=true;stat(sel.length?'Nice. Unfog will suggest spots you might like while you walk.':'No picks yet. You can fill in the survey any time from the 📌 menu.')};
+$('#sskip').onclick=()=>{S.prefs=S.prefs||[];save();$('#survey').hidden=true;stat('Survey skipped. You can fill it in any time from the 📌 menu.')};
+$('#esv').onclick=()=>{$('#listsheet').hidden=true;openSurvey()};
+
+function maybeRecommend(){
+  if(!cur||!pos||!S.prefs||!S.prefs.length)return;
+  const now=Date.now();
+  if(now-qT<25000)return;
+  if(qLast&&hav(qLast,pos)<80)return;
+  qT=now;qLast=pos.slice();fetchRecs(pos.slice());
+}
+async function fetchRecs(p){
+  const chosen=CATS.filter(c=>S.prefs.includes(c.id)),parts=[];
+  chosen.forEach(c=>c.s.forEach(x=>parts.push('nwr(around:150,'+p[0].toFixed(5)+','+p[1].toFixed(5)+')["'+x[0]+'"~"'+x[1]+'"];')));
+  const q='[out:json][timeout:15];('+parts.join('')+');out center 40;';
+  try{
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+    const j=await r.json(),found=[];
+    (j.elements||[]).forEach(e=>{
+      const t=e.tags||{};if(!t.name)return;
+      const id=e.type+e.id;if(S.seen.includes(id))return;
+      const c=chosen.find(c=>c.s.some(x=>t[x[0]]&&new RegExp(x[1]).test(t[x[0]])));if(!c)return;
+      const la=e.lat!==undefined?e.lat:e.center&&e.center.lat,lo=e.lon!==undefined?e.lon:e.center&&e.center.lon;
+      if(la===undefined||lo===undefined)return;
+      if(S.pins.some(x=>x.n===t.name&&Math.abs(x.la-la)<.001))return;
+      found.push({id,n:t.name,t:c.t,why:c.label,la,lo,d:hav(p,[la,lo])});
+    });
+    found.sort((a,b)=>a.d-b.d).slice(0,3).forEach(f=>{S.seen.push(f.id);queue.push(f)});
+    S.seen=S.seen.slice(-300);save();showNext();
+  }catch(e){}
+}
+function showNext(){
+  if(showing||!queue.length||!cur)return;
+  showing=queue.shift();const r=showing;
+  $('#rec').innerHTML='<b style="font-size:20px">'+EM[r.t]+' '+esc(r.n)+'</b><div style="color:#555;font-size:14px;margin-top:2px">Matches your taste: '+esc(r.why)+'</div><div class="rb"><button id="rsave" style="background:#3ddc5a">Save to board</button><button id="rskip" style="background:#eee">Skip</button></div>';
+  $('#rec').hidden=false;pop('Nearby find!');
+}
+$('#rec').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!showing)return;
+  if(b.id==='rsave'){S.pins.push({n:showing.n,t:showing.t,la:showing.la,lo:showing.lo});save();drawPins();stat('Saved '+showing.n+' to your board.')}
+  showing=null;$('#rec').hidden=true;showNext();
 };
 drawPins();renderStats();
 $('#copts').innerHTML=['girl','boy'].map(k=>'<button class="copt" data-c="'+k+'"><div class="pc prev walk">'+SPR[k]+'</div>'+(k==='girl'?'Girl':'Boy')+'</button>').join('');
-$('#copts').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.char=b.dataset.c;save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;stat('Your character is ready. Tap Start walk.')};
+$('#copts').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.char=b.dataset.c;save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else stat('Your character is ready. Tap Start walk.')};
 $('#chg').onclick=()=>{$('#listsheet').hidden=true;$('#charsheet').hidden=false};
-if(!S.char)$('#charsheet').hidden=false;
+if(!S.char)$('#charsheet').hidden=false;else if(!S.prefs)openSurvey();
 </script>
 </body></html>
