@@ -79,11 +79,24 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .xpb{height:5px;background:var(--bd);border-radius:3px;margin-top:6px;overflow:hidden}
 .xpb i{display:block;height:100%;width:0;background:#6c4bd6;transition:width .4s}
 .pop{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;font-size:20px;color:#fff;background:rgba(20,18,16,.88);padding:9px 18px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap;text-shadow:none}
+.rkb{position:absolute;z-index:500;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:20px}
+.seg{display:flex;gap:6px;margin-top:10px}
+.seg button{flex:1;padding:9px 4px;border-radius:12px;background:var(--bd);color:var(--tx);font-weight:700;font-size:13px}
+.seg button.on{background:var(--pu);color:#fff}
+.rr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd)}
+.rr.mine{background:rgba(108,75,214,.12);border-radius:12px;padding-left:10px;padding-right:10px}
+.rn{width:30px;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:18px;text-align:center}
+.rnm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnm small{color:var(--mut);font-weight:600;margin-left:6px}
+.rv{font-weight:700;font-variant-numeric:tabular-nums}
+.rx{width:34px;height:34px;border-radius:50%;background:var(--bd);color:var(--tx);font-size:15px}
+.rkm{color:var(--mut);font-size:13px;line-height:1.4;margin-top:10px}
 .acct{background:var(--bd);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:14px;line-height:1.45}
 .amsg{color:#e5484d;font-size:14px;line-height:1.4;min-height:18px;margin-top:10px}
 </style></head>
 <body>
 <div id="map"></div>
+<button class="rkb" id="ranks" aria-label="Leaderboard">🏆</button>
 <div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small><div class="xpb"><i id="xp"></i></div></div>
 <div id="rec" hidden></div>
 <div class="bar">
@@ -121,6 +134,17 @@ button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 <button class="btn" id="asubmit">Create account</button>
 <button class="btn alt" id="aswitch">I already have an account</button>
 <button class="btn alt" id="askip">Continue without an account</button>
+</div></div>
+
+<div class="sheet" id="rksheet" hidden><div>
+<h2>Ranks</h2>
+<div class="seg" id="rkper"><button data-per="mo">This month</button><button data-per="all">All time</button></div>
+<div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="st">My state</button><button data-sc="fr">Friends</button></div>
+<div class="seg" id="rkmet"><button data-met="mi">Miles</button><button data-met="bl">Blocks</button></div>
+<p class="rkm" id="rkinfo"></p>
+<div id="rklist"></div>
+<div id="rkx"></div>
+<button class="btn alt" id="rkclose">Close</button>
 </div></div>
 
 <div class="sheet" id="listsheet" hidden><div>
@@ -251,9 +275,11 @@ function onFix(p){
   const la=p.coords.latitude,lo=p.coords.longitude;
   if(p.coords.accuracy>60){stat('Weak GPS signal. Try moving outside.');return}
   const first=!pos;setMe(la,lo);
+  if(!S.st&&!geoTried){geoTried=true;detectState(la,lo)}
   if(first)map.setView(pos,17);
   if(cur&&!first&&!map.getBounds().pad(-.25).contains(pos))map.panTo(pos);
   if(!cur)return;
+  ensureMonth();
   if(!last)last=pos.slice();
   else{const d=hav(last,pos);if(d>=300)last=pos.slice();else if(d>=6){const m=d/1609.34;cur.mi+=m;S.mi+=m;S.cal+=m*CAL;last=pos.slice()}}
   const l0=lvl(),n=addTrail(la,lo);cur.nw+=n;if(n){pop('+1 block');if(lvl()>l0)setTimeout(()=>pop('Level up!'),700)}
@@ -422,6 +448,9 @@ function mergeS(l,c){
   o.mi=Math.max(c.mi||0,l.mi||0);o.min=Math.max(c.min||0,l.min||0);o.cal=Math.max(c.cal||0,l.cal||0);
   o.char=normChar(c.char)||normChar(l.char);
   o.prefs=c.prefs||l.prefs;
+  o.st=l.st||c.st;
+  if(c.mb&&l.mb)o.mb=c.mb.m>l.mb.m?c.mb:l.mb.m>c.mb.m?l.mb:{m:c.mb.m,mi:Math.min(c.mb.mi,l.mb.mi),bl:Math.min(c.mb.bl,l.mb.bl)};
+  else o.mb=c.mb||l.mb;
   return o;
 }
 function rebuild(){cells.clear();S.tc.forEach(k=>cells.add(k));fog.redraw();drawPins();renderStats();if(me)me.setIcon(mkIcon())}
@@ -442,6 +471,7 @@ async function pushNow(){
   try{
     const r=await sb.from('profiles').upsert({user_id:user.id,display_name:(user.user_metadata&&user.user_metadata.display_name)||null,data:S,miles:+S.mi.toFixed(3),blocks:S.tc.length,updated_at:new Date().toISOString()});
     if(r.error)throw r.error;
+    await syncStats();
     syncMsg='Saved to the cloud at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';return true;
   }catch(e){syncMsg='Could not reach the cloud. It will retry on your next save.';return false}
 }
@@ -491,6 +521,125 @@ $('#acct').onclick=async e=>{
     try{localStorage.removeItem('trailfog-real');localStorage.removeItem('unfog-guest')}catch(e){}
     location.reload();
   }
+};
+
+/* ---------- Ranks ---------- */
+const STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+let geoTried=false,myCode=null,rkPer='mo',rkSc='all',rkMet='mi',rkTok=0;
+const curMonth=()=>new Date().toISOString().slice(0,7);
+function ensureMonth(){const m=curMonth();if(!S.mb||S.mb.m<m)S.mb={m,mi:S.mi,bl:S.tc.length}}
+function mgain(){ensureMonth();return{mi:Math.max(0,S.mi-S.mb.mi),bl:Math.max(0,S.tc.length-S.mb.bl)}}
+function daysLeft(){const n=new Date(),e=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+1,1);return Math.max(1,Math.ceil((e-n)/864e5))}
+async function detectState(la,lo){
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&lat='+la+'&lon='+lo);
+    const j=await r.json(),c=j&&j.address&&j.address['ISO3166-2-lvl4'];
+    if(c&&/^US-[A-Z]{2}$/.test(c)&&STATES[c.slice(3)]){S.st=c.slice(3);save()}
+  }catch(e){}
+}
+const newCode=()=>{const a='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:6},()=>a[Math.floor(Math.random()*a.length)]).join('')};
+async function syncStats(){
+  if(!sb||!user)return false;
+  try{
+    if(!myCode){
+      const r=await sb.from('public_stats').select('friend_code').eq('user_id',user.id).maybeSingle();
+      if(r.error)throw r.error;
+      if(r.data&&r.data.friend_code)myCode=r.data.friend_code;
+    }
+    const g=mgain();
+    for(let i=0;i<4;i++){
+      const row={user_id:user.id,display_name:((user.user_metadata&&user.user_metadata.display_name)||'Walker').slice(0,20),state:S.st||null,miles:+S.mi.toFixed(3),blocks:S.tc.length,month:S.mb.m,month_miles:+g.mi.toFixed(3),month_blocks:g.bl,updated_at:new Date().toISOString(),friend_code:myCode||newCode()};
+      const r=await sb.from('public_stats').upsert(row);
+      if(!r.error){myCode=row.friend_code;return true}
+      if(myCode||r.error.code!=='23505')throw r.error;
+    }
+  }catch(e){}
+  return false;
+}
+async function renderRanks(){
+  const tok=++rkTok,L=$('#rklist'),X=$('#rkx'),I=$('#rkinfo');
+  document.querySelectorAll('#rkper button').forEach(b=>b.classList.toggle('on',b.dataset.per===rkPer));
+  document.querySelectorAll('#rksc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===rkSc));
+  document.querySelectorAll('#rkmet button').forEach(b=>b.classList.toggle('on',b.dataset.met===rkMet));
+  X.innerHTML='';
+  if(!user||!sb){I.textContent='';L.innerHTML='<p class="rkm">Create an account to join the leaderboards and add friends.</p><button class="btn" id="rkjoin">Create account</button>';return}
+  I.textContent=rkPer==='mo'?'Monthly ranks reset in '+daysLeft()+' day'+(daysLeft()===1?'':'s')+' (month ends at midnight UTC).':'All-time totals.';
+  L.innerHTML='<p class="rkm">Loading…</p>';
+  try{
+    await syncStats();if(tok!==rkTok)return;
+    const col=rkPer==='mo'?(rkMet==='mi'?'month_miles':'month_blocks'):(rkMet==='mi'?'miles':'blocks');
+    const fr=await sb.from('friends').select('friend_id').eq('user_id',user.id);
+    if(fr.error)throw fr.error;
+    const fset=new Set(fr.data.map(x=>x.friend_id)),ids=[user.id].concat(Array.from(fset));
+    const stateOk=rkSc!=='st'||S.st;
+    const filt=q=>{if(rkPer==='mo')q=q.eq('month',curMonth());if(rkSc==='st')q=q.eq('state',S.st);if(rkSc==='fr')q=q.in('user_id',ids);else q=q.gt(col,0);return q};
+    let rows=[];
+    if(stateOk){
+      const r=await filt(sb.from('public_stats').select('user_id,display_name,state,miles,blocks,month_miles,month_blocks')).order(col,{ascending:false}).limit(50);
+      if(r.error)throw r.error;rows=r.data;
+    }
+    if(tok!==rkTok)return;
+    const fmt=v=>rkMet==='mi'?(+v).toFixed(1)+' mi':Math.round(+v)+' blocks';
+    const g=mgain(),mine=rkPer==='mo'?(rkMet==='mi'?g.mi:g.bl):(rkMet==='mi'?S.mi:S.tc.length);
+    let h='';
+    if(rkSc==='st'&&!S.st)h='<p class="rkm">Pick your state below to see your state leaderboard.</p>';
+    else if(!rows.length)h='<p class="rkm">'+(rkSc==='fr'?'Add friends with their code to compete with them.':'Nobody is on this board yet. Take a walk to be first.')+'</p>';
+    const medal=['🥇','🥈','🥉'];
+    h+=rows.map((x,i)=>{
+      const me=x.user_id===user.id;
+      let act='';
+      if(!me){act=rkSc==='fr'?'<button class="rx" data-rm="'+x.user_id+'" aria-label="Remove friend">✕</button>':fset.has(x.user_id)?'<span class="rx" style="display:grid;place-items:center" aria-label="Friend">✓</span>':'<button class="rx" data-add="'+x.user_id+'" aria-label="Add friend">＋</button>'}
+      return '<div class="rr'+(me?' mine':'')+'"><span class="rn">'+(medal[i]||i+1)+'</span><span class="rnm">'+esc(x.display_name||'Walker')+(me?' (you)':'')+(x.state?'<small>'+esc(x.state)+'</small>':'')+'</span><span class="rv">'+fmt(x[col])+'</span>'+act+'</div>';
+    }).join('');
+    if(stateOk&&!rows.some(x=>x.user_id===user.id)){
+      if(mine>0&&rkSc!=='fr'){
+        let c=sb.from('public_stats').select('user_id',{count:'exact',head:true});
+        c=filt(c).gt(col,mine);const cr=await c;
+        if(tok!==rkTok)return;
+        h+='<div class="rr mine"><span class="rn">'+(cr.error?'–':'#'+((cr.count||0)+1))+'</span><span class="rnm">You</span><span class="rv">'+fmt(mine)+'</span></div>';
+      }else if(rkSc!=='fr')h+='<p class="rkm">Walk a little to get on this board.</p>';
+    }
+    L.innerHTML=h;
+    if(rkSc==='st'){
+      X.innerHTML='<p class="rkm">Your state</p><select id="rkst" style="width:100%;margin-top:6px;border:1.5px solid var(--bd);border-radius:12px;padding:13px;font-size:16px;background:transparent;color:var(--tx)"><option value="">Pick your state</option>'+Object.keys(STATES).map(k=>'<option value="'+k+'"'+(S.st===k?' selected':'')+'>'+STATES[k]+'</option>').join('')+'</select>';
+    }
+    if(rkSc==='fr'){
+      X.innerHTML='<p class="rkm">Your friend code</p><div class="acct" style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:22px;letter-spacing:2px">'+esc(myCode||'…')+'</b><button class="rx" id="rkcopy" style="width:auto;padding:0 14px;border-radius:999px">Copy</button></div><input id="rkcode" placeholder="Enter a friend\'s code" maxlength="6" autocapitalize="characters" style="width:100%;margin-top:10px;border:1.5px solid var(--bd);border-radius:12px;padding:13px;font-size:16px;background:transparent;color:var(--tx);text-transform:uppercase"><button class="btn" id="rkaddb">Add friend</button><div class="rkm" id="rkmsg" role="alert"></div>';
+    }
+  }catch(e){if(tok===rkTok)L.innerHTML='<p class="rkm">Could not load ranks. Check your connection and try again.</p>'}
+}
+async function addFriend(id){
+  const r=await sb.from('friends').insert({user_id:user.id,friend_id:id});
+  return !r.error||r.error.code==='23505';
+}
+$('#ranks').onclick=()=>{$('#rksheet').hidden=false;renderRanks()};
+$('#rksheet').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.per){rkPer=b.dataset.per;renderRanks()}
+  else if(b.dataset.sc){rkSc=b.dataset.sc;renderRanks()}
+  else if(b.dataset.met){rkMet=b.dataset.met;renderRanks()}
+  else if(b.id==='rkclose')$('#rksheet').hidden=true;
+  else if(b.id==='rkjoin'){$('#rksheet').hidden=true;openAuth('up')}
+  else if(b.dataset.add){b.disabled=true;if(await addFriend(b.dataset.add))renderRanks();else b.disabled=false}
+  else if(b.dataset.rm){b.disabled=true;const r=await sb.from('friends').delete().eq('user_id',user.id).eq('friend_id',b.dataset.rm);if(r.error)b.disabled=false;else renderRanks()}
+  else if(b.id==='rkcopy'){try{await navigator.clipboard.writeText(myCode||'');b.textContent='Copied'}catch(x){b.textContent=myCode||''}}
+  else if(b.id==='rkaddb'){
+    const m=$('#rkmsg'),code=$('#rkcode').value.trim().toUpperCase();
+    if(code.length<6)return m.textContent='Enter the 6-character code.';
+    if(code===myCode)return m.textContent='That is your own code.';
+    b.disabled=true;
+    try{
+      const r=await sb.from('public_stats').select('user_id,display_name').eq('friend_code',code).maybeSingle();
+      if(r.error)throw r.error;
+      if(!r.data)m.textContent='No one has that code.';
+      else if(await addFriend(r.data.user_id))renderRanks();
+      else m.textContent='Could not add that friend. Try again.';
+    }catch(x){m.textContent='Something went wrong. Try again.'}
+    b.disabled=false;
+  }
+};
+$('#rksheet').onchange=e=>{
+  if(e.target.id==='rkst'){S.st=e.target.value||undefined;save();renderRanks()}
 };
 (async function initAuth(){
   if(!sb){startFlow();return}
