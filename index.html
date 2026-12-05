@@ -224,7 +224,7 @@ html,body{background:var(--card)}
 #tabs button.on i{filter:none;opacity:1}
 .bar{bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;border:1px solid var(--line)}
 .rpill{bottom:calc(278px + env(safe-area-inset-bottom,0px))!important}
-#ranks,#placesb,#boardb,#saved{display:none!important}
+#placesb,#boardb,#saved{display:none!important}
 .cat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .cat button{background:var(--bd);color:var(--tx);border-radius:20px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:112px}
 .cat button i{font-style:normal;font-size:30px}
@@ -288,6 +288,7 @@ html,body{background:var(--card)}
 .bgw{position:fixed;z-index:900;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--btn);color:var(--btnt);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .seg2{display:flex;gap:8px}.seg2 button{flex:1;background:var(--bd);color:var(--tx);border-radius:14px;padding:12px;font-weight:700}.seg2 button.on{background:var(--btn);color:var(--btnt)}
 #thrsheet>div{display:flex;flex-direction:column;min-height:100%}#thrsheet .chat{flex:1}
+.av{overflow:hidden;position:relative}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.avbtn{position:relative;background:none;padding:0;flex:none;border-radius:50%}.avbtn em{position:absolute;right:-2px;bottom:-2px;background:var(--btn);color:var(--btnt);width:26px;height:26px;border-radius:50%;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:2}
 </style></head>
 <body>
 <div id="startscr" role="img" aria-label="Unfog"><h1>Unfog</h1><div class="tg">Walk. Clear the fog.</div><div id="fps"></div></div>
@@ -1412,7 +1413,7 @@ $('#hidebtn').onclick=async()=>{S.hide=!S.hide;save();renderPriv();if(user)await
 
 /* ---------- Legal ---------- */
 const LEGAL={
-privacy:['Privacy policy','<p>Draft. Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while you are using the app with Start walk on.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. Friends you add can see short activity posts you share, such as walks, level-ups, and streaks, and you can turn this off in the Feed page. If you join a Group fog, members of that group can see your display name and the map blocks you share with it (squares about 55 meters wide), but not your routes or times.</p><p>Posts, photos, comments, and stories you share are visible to other signed-in users, or only to your followers if you turn that on in your profile. Stories disappear after 24 hours. Photos are stored in a public file location, so anyone with a photo link can open it; location data is removed before upload. Direct messages are stored on our servers and are visible to you and the person you message. Likes, comments, and view counts on your posts are public by default and you can hide them in Settings. Story view counts are only visible to you. Followers, and who you follow, are visible to other signed-in users. You can delete your posts and comments any time, and block or report people and posts. The Pro AI coach sends your messages and a few summary stats to Anthropic, the company behind Claude, to write replies; your chat history is kept on your device, not on our servers. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, and a walking-route service. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>'],
+privacy:['Privacy policy','<p>Draft. Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while you are using the app with Start walk on.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. Friends you add can see short activity posts you share, such as walks, level-ups, and streaks, and you can turn this off in the Feed page. If you join a Group fog, members of that group can see your display name and the map blocks you share with it (squares about 55 meters wide), but not your routes or times.</p><p>Posts, photos, comments, and stories you share are visible to other signed-in users, or only to your followers if you turn that on in your profile. Stories disappear after 24 hours. Photos, including your profile photo, are stored in a public file location, so anyone with a photo link can open it; location data is removed before upload. Direct messages are stored on our servers and are visible to you and the person you message. Likes, comments, and view counts on your posts are public by default and you can hide them in Settings. Story view counts are only visible to you. Followers, and who you follow, are visible to other signed-in users. You can delete your posts and comments any time, and block or report people and posts. The Pro AI coach sends your messages and a few summary stats to Anthropic, the company behind Claude, to write replies; your chat history is kept on your device, not on our servers. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, and a walking-route service. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>'],
 terms:['Terms of use','<p>Draft. Last updated December 2026.</p><h3>Walk safely</h3><p>Pay attention to traffic and your surroundings. Do not look at your phone while crossing streets, and never use Unfog while driving. Stay out of private property and places that are closed or unsafe.</p><h3>Fair play</h3><p>Unfog counts walking and running only. Do not fake your location, use a vehicle, or use tools to inflate your stats. We may remove cheaters from leaderboards and withhold rewards.</p><h3>Your account and content</h3><p>Choose a display name that is not offensive or misleading. We may remove names or accounts that break these rules. You can report or block other users. Reviews and photos you post are visible to other signed-in users, must be about the place, and must not be offensive, misleading, or show other people or private information. We may remove them.</p><h3>Unfog Pro</h3><p>Unfog Pro is an optional paid subscription processed by Stripe at the price shown when you subscribe. It renews automatically each month or year until you cancel. You can cancel any time from Manage subscription in the Unfog Pro screen, and you keep Pro until the end of the period you paid for. Refunds are handled case by case. We will give notice before any price change takes effect at your next renewal.</p><h3>Prizes</h3><p>Any prizes or contests, including any prize pool for Unfog Pro members, will have their own official rules, which will be shared before they begin. Prizes may not be available where prohibited by law.</p><h3>No guarantees</h3><p>Unfog is provided as is. Location and map data can be inaccurate, and routes and suggestions may not be safe or open. You use the app at your own risk, and to the extent the law allows, we are not responsible for injuries or losses from using it.</p><h3>Changes</h3><p>We may update these terms. Continuing to use Unfog means you accept the new terms.</p><h3>Contact</h3><p>Questions: [add your contact email here].</p>']
 };
 function openLegal(k){$('#legtitle').textContent=LEGAL[k][0];$('#legbody').innerHTML=LEGAL[k][1];$('#legalsheet').hidden=false}
@@ -2450,7 +2451,7 @@ if(S.gv)setTimeout(()=>{gTick();gPull()},2500);
 
 /* ---------- Social network: posts, stories, profiles, messages ---------- */
 const avCol=n=>'hsl('+(hash(String(n||'?'))%360)+',35%,42%)';
-const avatar=(name,sz)=>'<span class="av" style="background:'+avCol(name)+';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.45)+'px">'+esc(String(name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>';
+const avatar=(name,sz,uid)=>'<span class="av"'+(uid?' data-uid="'+esc(uid)+'"':'')+' style="background:'+avCol(name)+';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.45)+'px">'+esc(String(name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>';
 const pubUrl=p=>{try{return sb.storage.from('post-photos').getPublicUrl(p).data.publicUrl||''}catch(e){return ''}};
 function linkify(t){return esc(t).replace(/https?:\/\/[^\s<]+/g,u=>{const c=u.replace(/[.,!?)]+$/,'');return '<a href="'+c+'" target="_blank" rel="noopener noreferrer nofollow">'+c+'</a>'+u.slice(c.length)})}
 const needSignIn=el=>{el.innerHTML='<div class="acct">Sign in to use this.</div><button class="btn" data-signin="1">Sign in or create account</button>'};
@@ -2461,7 +2462,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const t=b.da
 let fsMode='all',lastPostId=null;
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 function postCard(a){
-  let h='<article class="spc" data-p="'+a.id+'" data-u="'+a.user_id+'"><div class="ph"><button class="phu" data-pu="'+a.user_id+'" data-n="'+esc(a.display_name)+'">'+avatar(a.display_name,38)+'<span><b>'+esc(a.display_name)+'</b><small>'+(a.handle?'@'+esc(a.handle)+' · ':'')+timeAgo(a.created_at)+'</small></span></button><button class="pmore" data-pm="'+a.id+'" aria-label="More">⋯</button></div>';
+  let h='<article class="spc" data-p="'+a.id+'" data-u="'+a.user_id+'"><div class="ph"><button class="phu" data-pu="'+a.user_id+'" data-n="'+esc(a.display_name)+'">'+avatar(a.display_name,38,a.user_id)+'<span><b>'+esc(a.display_name)+'</b><small>'+(a.handle?'@'+esc(a.handle)+' · ':'')+timeAgo(a.created_at)+'</small></span></button><button class="pmore" data-pm="'+a.id+'" aria-label="More">⋯</button></div>';
   if(a.body)h+='<p class="spb">'+linkify(a.body)+'</p>';
   if(a.photo_path)h+='<img class="pi" loading="lazy" alt="Photo" src="'+esc(pubUrl(a.photo_path))+'" data-ph="'+esc(a.photo_path)+'">';
   if(a.walk_mi!==null&&a.walk_mi!==undefined)h+='<div class="pw">🚶 '+(+a.walk_mi).toFixed(2)+' mi'+(a.walk_blocks?' · '+a.walk_blocks+' new blocks':'')+'</div>';
@@ -2531,7 +2532,7 @@ async function loadStories(){
   try{
     const d=await rp('story_users');
     const mine=d.find(x=>x.user_id===user.id);
-    row.innerHTML='<button data-addstory="1"><span class="ring add">'+avatar('+',54)+'</span><span class="nm">Your story</span></button>'+d.map(x=>'<button data-su="'+x.user_id+'" data-n="'+esc(x.user_id===user.id?'You':x.display_name)+'"><span class="ring">'+avatar(x.display_name,54)+'</span><span class="nm">'+esc(x.user_id===user.id?'You':x.display_name)+'</span></button>').join('');
+    row.innerHTML='<button data-addstory="1"><span class="ring add">'+avatar('+',54)+'</span><span class="nm">Your story</span></button>'+d.map(x=>'<button data-su="'+x.user_id+'" data-n="'+esc(x.user_id===user.id?'You':x.display_name)+'"><span class="ring">'+avatar(x.display_name,54,x.user_id)+'</span><span class="nm">'+esc(x.user_id===user.id?'You':x.display_name)+'</span></button>').join('');
   }catch(e){row.innerHTML=''}
 }
 $('#storyrow').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.addstory)cmpOpen(true);else if(b.dataset.su)openStory(b.dataset.su,b.dataset.n)};
@@ -2622,6 +2623,46 @@ $('#cmsend').onclick=async()=>{
   try{await rp('add_comment',{pid:cmPid,txt:t});$('#cmin').value='';openComments(cmPid)}catch(e){$('#cmerr').textContent=e.message}
 };
 
+/* Profile photos */
+const avCache={};
+function pubAv(p){return pubUrl(p)}
+async function fillAvatars(){
+  if(!sb||!user)return;
+  const els=[...document.querySelectorAll('.av[data-uid]:not([data-f])')];if(!els.length)return;
+  const need=[...new Set(els.map(e=>e.dataset.uid).filter(u=>!(u in avCache)))].slice(0,80);
+  if(need.length){
+    try{const r=await sb.from('social_profiles').select('user_id,avatar_path').in('user_id',need);need.forEach(u=>{avCache[u]=null});(r&&r.data||[]).forEach(x=>{avCache[x.user_id]=x.avatar_path||null})}catch(e){need.forEach(u=>{avCache[u]=null})}
+  }
+  els.forEach(e=>{e.dataset.f='1';const p=avCache[e.dataset.uid];if(p){const im=document.createElement('img');im.alt='';im.src=pubAv(p);im.onerror=()=>im.remove();e.appendChild(im)}});
+}
+{let t=null;const ob=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fillAvatars,120)});['feedsheet','profsheet','findsheet','msgsheet','cmsheet','storysheet'].forEach(id=>{const el=$('#'+id);if(el)ob.observe(el,{childList:true,subtree:true})})}
+function shrinkSquare(file,size,q){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();fr.onerror=rej;
+    fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+      const k=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;
+      c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,size,size);
+      c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',q);
+    };im.src=fr.result};fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('change',async e=>{
+  if(!e.target||e.target.id!=='avfile')return;
+  const f=e.target.files[0];if(!f||!sb||!user)return;
+  const m=$('#avmsg');if(m)m.textContent='Uploading…';
+  try{
+    const blob=await shrinkSquare(f,400,.85),path=user.id+'/avatar-'+Date.now()+'.jpg';
+    const u=await sb.storage.from('post-photos').upload(path,blob,{contentType:'image/jpeg'});
+    if(u.error)throw new Error('Upload failed. Try a different photo.');
+    await rp('set_avatar',{p:path});
+    const old=avCache[user.id];avCache[user.id]=path;
+    if(old&&old!==path){try{await sb.storage.from('post-photos').remove([old])}catch(x){}}
+    document.querySelectorAll('.av[data-uid="'+user.id+'"]').forEach(x=>{x.removeAttribute('data-f');x.querySelectorAll('img').forEach(i=>i.remove())});
+    const cur=profStack[profStack.length-1];if(cur)openProfile(cur.id,cur.n,true);
+    fillAvatars();pop('Profile photo updated');
+  }catch(x){if(m)m.textContent=x.message||'Could not update photo.'}
+});
+
 /* Profiles */
 const profStack=[];
 async function openProfile(uid,n,refresh){
@@ -2634,11 +2675,11 @@ async function openProfile(uid,n,refresh){
     const d=await rp('profile_info',{uid}),p=d&&d[0];
     if(!p){B.innerHTML='<div class="acct">This profile is not available.</div>';return}
     const nm=p.display_name;
-    let h='<div class="pro">'+avatar(nm,72)+'<div class="pn"><b>'+esc(nm)+'</b><small>'+(p.handle?'@'+esc(p.handle):(me?'Set a username below':''))+'</small></div></div>';
+    let h='<div class="pro">'+(me?'<button class="avbtn" id="pavbtn" aria-label="Change profile photo">'+avatar(nm,72,uid)+'<em>📷</em></button>':avatar(nm,72,uid))+'<div class="pn"><b>'+esc(nm)+'</b><small>'+(p.handle?'@'+esc(p.handle):(me?'Set a username below':''))+'</small></div></div>';
     if(p.bio)h+='<p>'+linkify(p.bio)+'</p>';
     h+='<div class="pcnt"><button disabled><b>'+p.posts+'</b>Posts</button><button data-fl="followers"><b>'+p.followers+'</b>Followers</button><button data-fl="following"><b>'+p.following+'</b>Following</button></div>';
     if(me){
-      h+='<div class="row"><button class="sbtn" id="pedit">Edit profile</button><button class="sbtn alt" id="pnew">＋ Post</button></div>';
+      h+='<div class="row"><button class="sbtn" id="pedit">Edit profile</button><button class="sbtn alt" id="pnew">＋ Post</button></div><div class="row"><button class="sbtn alt" id="pphoto">📷 '+(avCache[user.id]?'Change':'Add')+' profile photo</button>'+(avCache[user.id]?'<button class="sbtn alt" id="pphotorm">Remove photo</button>':'')+'</div><input type="file" id="avfile" accept="image/*" hidden><p class="rkm" id="avmsg" role="alert"></p>';
       h+='<div id="pform" hidden class="acct" style="margin-top:12px"><label>Username</label><input class="soc" id="phandle" maxlength="20" value="'+esc(p.handle||'')+'" placeholder="letters, numbers, _" autocapitalize="none"><label style="display:block;margin-top:10px">Bio</label><textarea class="soc" id="pbio" maxlength="160" rows="3" placeholder="About you">'+esc(p.bio||'')+'</textarea><label class="chk"><input type="checkbox" id="ppriv"'+(p.followers_only?' checked':'')+'> Only my followers can see my posts</label><label class="chk"><input type="checkbox" id="pcnt"'+(p.hide_counts?'':' checked')+'> Show likes, comments and views on my posts</label><button class="btn" id="profsave">Save</button><p class="rkm" id="profmsg" role="alert"></p></div>';
     }else{
       h+='<div class="row"><button class="sbtn" id="pfollow">'+(p.i_follow?'Following ✓':'Follow')+'</button><button class="sbtn alt" id="pdm">Message</button><button class="sbtn alt" id="pmore2" aria-label="More">⋯</button></div><p class="rkm" id="profmsg" role="alert"></p>';
@@ -2658,11 +2699,13 @@ $('#profbody').onclick=async e=>{
   const cur=profStack[profStack.length-1];if(!cur)return;
   if(b.dataset.fl){
     const box=$('#pfl');box.innerHTML='<p class="rkm">Loading…</p>';
-    try{const d=await rp('follow_list',{uid:cur.id,which:b.dataset.fl});box.innerHTML=(d.length?d.map(x=>'<button class="ibx" data-pu="'+x.user_id+'" data-n="'+esc(x.display_name)+'">'+avatar(x.display_name,40)+'<span><b>'+esc(x.display_name)+'</b><small>'+(x.handle?'@'+esc(x.handle):'')+'</small></span></button>').join(''):'<p class="rkm">Nobody yet.</p>')}catch(x){box.innerHTML=''}
+    try{const d=await rp('follow_list',{uid:cur.id,which:b.dataset.fl});box.innerHTML=(d.length?d.map(x=>'<button class="ibx" data-pu="'+x.user_id+'" data-n="'+esc(x.display_name)+'">'+avatar(x.display_name,40,x.user_id)+'<span><b>'+esc(x.display_name)+'</b><small>'+(x.handle?'@'+esc(x.handle):'')+'</small></span></button>').join(''):'<p class="rkm">Nobody yet.</p>')}catch(x){box.innerHTML=''}
     return;
   }
   if(b.dataset.pu||b.dataset.lk||b.dataset.cm||b.dataset.pm)return postClicks(e);
   if(b.id==='pedit')$('#pform').hidden=!$('#pform').hidden;
+  else if(b.id==='pphoto'||b.id==='pavbtn')$('#avfile').click();
+  else if(b.id==='pphotorm'){try{await rp('set_avatar',{p:null});const old=avCache[user.id];avCache[user.id]=null;if(old){try{await sb.storage.from('post-photos').remove([old])}catch(x){}}openProfile(cur.id,cur.n,true)}catch(x){$('#avmsg').textContent=x.message}}
   else if(b.id==='pnew')cmpOpen(false);
   else if(b.id==='profsave'){
     const m=$('#profmsg');m.textContent='Saving…';
@@ -2681,7 +2724,7 @@ async function doFind(){
   const q=$('#findq').value.trim().replace(/^@/,''),L=$('#findlist');
   if(q.length<2){L.innerHTML='<p class="rkm">Type at least 2 letters.</p>';return}
   L.innerHTML='<p class="rkm">Searching…</p>';
-  try{const d=await rp('search_people',{q});L.innerHTML=d.length?d.map(x=>'<button class="ibx" data-pu="'+x.user_id+'" data-n="'+esc(x.display_name)+'">'+avatar(x.display_name,44)+'<span><b>'+esc(x.display_name)+'</b><small>'+(x.handle?'@'+esc(x.handle):'')+'</small></span></button>').join(''):'<p class="rkm">No one found.</p>'}
+  try{const d=await rp('search_people',{q});L.innerHTML=d.length?d.map(x=>'<button class="ibx" data-pu="'+x.user_id+'" data-n="'+esc(x.display_name)+'">'+avatar(x.display_name,44,x.user_id)+'<span><b>'+esc(x.display_name)+'</b><small>'+(x.handle?'@'+esc(x.handle):'')+'</small></span></button>').join(''):'<p class="rkm">No one found.</p>'}
   catch(e){L.innerHTML='<p class="rkm">Search failed.</p>'}
 }
 $('#findgo').onclick=doFind;$('#findq').onkeydown=e=>{if(e.key==='Enter')doFind()};
@@ -2697,7 +2740,7 @@ async function openInbox(){
   $('#msgsheet').hidden=false;const L=$('#inbox');L.innerHTML='<p class="rkm">Loading…</p>';
   try{
     const d=await rp('inbox');
-    L.innerHTML=d.length?d.map(x=>'<button class="ibx" data-tu="'+x.user_id+'" data-n="'+esc(x.display_name)+'">'+avatar(x.display_name,46)+'<span><b>'+esc(x.display_name)+'</b><small>'+esc(x.last_body)+'</small></span>'+(x.unread>0?'<em>'+x.unread+'</em>':'')+'</button>').join(''):'<div class="acct">No messages yet. Open someone\'s profile and tap Message. You can message people who follow you, or reply to someone who messaged you.</div>';
+    L.innerHTML=d.length?d.map(x=>'<button class="ibx" data-tu="'+x.user_id+'" data-n="'+esc(x.display_name)+'">'+avatar(x.display_name,46,x.user_id)+'<span><b>'+esc(x.display_name)+'</b><small>'+esc(x.last_body)+'</small></span>'+(x.unread>0?'<em>'+x.unread+'</em>':'')+'</button>').join(''):'<div class="acct">No messages yet. Open someone\'s profile and tap Message. You can message people who follow you, or reply to someone who messaged you.</div>';
   }catch(e){L.innerHTML='<div class="acct">Could not load messages.</div>'}
 }
 $('#inbox').onclick=e=>{const b=e.target.closest('[data-tu]');if(b)openThread(b.dataset.tu,b.dataset.n)};
