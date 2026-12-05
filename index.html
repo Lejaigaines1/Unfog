@@ -272,7 +272,7 @@ html,body{background:var(--card)}
 #tabs button i{position:relative}#tabs button.dot i::after{content:'';position:absolute;top:2px;right:-4px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--card)}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:2px 0 12px;margin:0 -20px;padding-left:20px;padding-right:20px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}.stories button{background:none;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;flex:none;width:64px}.stories .ring{padding:3px;border-radius:50%;border:2px solid var(--tx)}.stories .ring.add{border:2px dashed var(--mut)}.stories span.nm{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;flex:none}
-.spc{border-bottom:1px solid var(--bd);padding:14px 0}.ph{display:flex;align-items:center;justify-content:space-between}.phu{background:none;color:var(--tx);display:flex;align-items:center;gap:10px;text-align:left}.phu span{display:flex;flex-direction:column}.phu small{color:var(--mut);font-size:12px}.pmore{background:none;color:var(--mut);font-size:22px;padding:0 6px}
+.spc{border-bottom:1px solid var(--bd);padding:14px 0}.ph{display:flex;align-items:center;justify-content:space-between}.phu{background:none;color:var(--tx);display:flex;align-items:center;gap:10px;text-align:left}.phu span{display:flex;flex-direction:column}.phu small{color:var(--mut);font-size:12px}.pmore{background:none;color:var(--mut);font-size:22px;padding:0 6px}.tmb{font-style:normal;font-weight:700;color:var(--tx);background:var(--bd);border-radius:6px;padding:1px 6px;font-size:11px}
 .spc .spb{margin:10px 0 0;line-height:1.4;white-space:pre-wrap;word-break:break-word}.spc a{color:var(--tx);text-decoration:underline}.pi{width:100%;border-radius:16px;margin-top:10px;display:block;max-height:70vh;object-fit:cover;background:var(--bd)}.pw{display:inline-block;margin-top:10px;background:var(--bd);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .spa{display:flex;gap:18px;margin-top:10px}.spa button{background:none;color:var(--tx);font-size:15px;padding:4px 0}
 .soc{width:100%;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}textarea.soc{resize:vertical;margin-top:4px}
@@ -2459,10 +2459,10 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-signin]')){cons
 async function rp(name,args){const r=await sb.rpc(name,args);if(r.error)throw new Error(r.error.message||'Something went wrong');return r.data}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const t=b.dataset.close;$('#'+t).hidden=true;if(t==='compsheet')cmpReset()});
 
-let fsMode='all',lastPostId=null;
+let fsMode='all',lastPostId=null,feedOffs=0,feedSeed='';
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 function postCard(a){
-  let h='<article class="spc" data-p="'+a.id+'" data-u="'+a.user_id+'"><div class="ph"><button class="phu" data-pu="'+a.user_id+'" data-n="'+esc(a.display_name)+'">'+avatar(a.display_name,38,a.user_id)+'<span><b>'+esc(a.display_name)+'</b><small>'+(a.handle?'@'+esc(a.handle)+' · ':'')+timeAgo(a.created_at)+'</small></span></button><button class="pmore" data-pm="'+a.id+'" aria-label="More">⋯</button></div>';
+  let h='<article class="spc" data-p="'+a.id+'" data-u="'+a.user_id+'"><div class="ph"><button class="phu" data-pu="'+a.user_id+'" data-n="'+esc(a.display_name)+'">'+avatar(a.display_name,38,a.user_id)+'<span><b>'+esc(a.display_name)+'</b><small>'+(a.team?'<em class="tmb">Unfog team</em> · ':'')+(a.handle?'@'+esc(a.handle)+' · ':'')+timeAgo(a.created_at)+'</small></span></button><button class="pmore" data-pm="'+a.id+'" aria-label="More">⋯</button></div>';
   if(a.body)h+='<p class="spb">'+linkify(a.body)+'</p>';
   if(a.photo_path)h+='<img class="pi" loading="lazy" alt="Photo" src="'+esc(pubUrl(a.photo_path))+'" data-ph="'+esc(a.photo_path)+'">';
   if(a.walk_mi!==null&&a.walk_mi!==undefined)h+='<div class="pw">🚶 '+(+a.walk_mi).toFixed(2)+' mi'+(a.walk_blocks?' · '+a.walk_blocks+' new blocks':'')+'</div>';
@@ -2508,14 +2508,15 @@ async function renderHome(){
 }
 async function loadPosts(reset){
   const L=$('#postlist');
-  if(reset){L.innerHTML='<p class="rkm">Loading…</p>';lastPostId=null}
+  if(reset){L.innerHTML='<p class="rkm">Loading…</p>';lastPostId=null;feedOffs=0;feedSeed=Math.random().toString(36).slice(2,10)}
+  const ranked=fsMode!=='fol';
   try{
-    const d=await rp('social_feed',{scope:fsMode==='fol'?'following':'all',lim:20,before:lastPostId,uid:null});
+    const d=await rp('social_feed',ranked?{scope:'all',lim:20,before:null,uid:null,offs:feedOffs,seed:feedSeed}:{scope:'following',lim:20,before:lastPostId,uid:null});
     const old=L.querySelector('.more');if(old)old.remove();
     if(reset)L.innerHTML='';
     if(!d.length&&reset){L.innerHTML='<div class="acct">'+(fsMode==='fol'?'Nothing here yet. Follow people to see their posts, or switch to Everyone.':'No posts yet. Be the first. Tap ＋ Post.')+'</div>';return}
     L.insertAdjacentHTML('beforeend',d.map(postCard).join(''));watchViews(L);
-    if(d.length){lastPostId=d[d.length-1].id}
+    if(d.length){lastPostId=d[d.length-1].id;feedOffs+=d.length}
     if(d.length>=20)L.insertAdjacentHTML('beforeend','<button class="sbtn alt more" style="width:100%;margin-top:12px">Load more</button>');
   }catch(e){if(reset)L.innerHTML='<div class="acct">Could not load posts. The latest setup file may not have been run yet.</div>'}
 }
