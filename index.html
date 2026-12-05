@@ -266,6 +266,8 @@ html,body{background:var(--card)}
 .a4 div{display:flex;justify-content:space-between;background:var(--card);border-radius:16px;padding:14px 16px;font-weight:700;border:1px solid var(--line);animation:vin .6s both}
 .a4 div.me2{border:2px solid var(--tx)}
 #feedlist .item small,#glist small{display:inline;font-size:12px;color:var(--mut)}#feedlist .item{align-items:flex-start}#feedlist .ch{border-radius:16px;padding:6px 12px;flex:none}#groupsheet .row{display:flex;gap:8px;align-items:stretch}#groupsheet .row input{flex:1;min-width:0}#groupsheet .row button{border-radius:14px;padding:0 16px}#glist .row{flex-wrap:wrap}#glist .row button{padding:8px 12px}
+.prz{background:var(--btn);color:var(--btnt);border-radius:18px;padding:14px 16px;margin:4px 0 10px;display:flex;flex-direction:column;gap:4px}.prz b{font-size:17px}.prz span{font-size:13px;opacity:.8}#rkprz[hidden]{display:none}
+.vpod{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.vpod .pt{font-size:56px}.vpod .pb{display:flex;align-items:flex-end;gap:10px;height:150px}.vpod .pb div{width:78px;height:var(--h);background:var(--btn);color:var(--btnt);border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;transform-origin:bottom;transform:scaleY(0);animation:vrise .7s ease-out forwards}.vpod em{font-style:normal;font-size:26px}.vpod b{font-size:20px}.vpod .pl{font-size:13px;opacity:.6}@keyframes vrise{to{transform:scaleY(1)}}
 </style></head>
 <body>
 <div id="startscr" role="img" aria-label="Unfog"><h1>Unfog</h1><div class="tg">Walk. Clear the fog.</div><div id="fps"></div></div>
@@ -366,8 +368,9 @@ html,body{background:var(--card)}
 <div class="sheet pg" id="rksheet" hidden><div>
 <h2>Ranks</h2>
 <div class="seg" id="rkper"><button data-per="wk">This week</button><button data-per="mo">This month</button><button data-per="all">All time</button></div>
-<div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="st">My state</button><button data-sc="fr">Friends</button><button data-sc="tm">Team</button></div>
+<div class="seg" id="rksc"><button data-sc="all">Global</button><button data-sc="fr">Friends</button><button data-sc="st">My state</button></div>
 <div class="seg" id="rkmet"><button data-met="mi">Miles</button><button data-met="bl">Blocks</button></div>
+<div class="prz" id="rkprz" hidden><b>🏆 Monthly prizes</b><span>The top walkers on the Global board each month are planned to win prizes. Global ranks by miles only.</span></div>
 <p class="rkm" id="rkinfo"></p>
 <p class="rkm" id="rkprize"></p>
 <div id="rklist"></div>
@@ -852,7 +855,7 @@ function openChar(){cd=Object.assign({},DEF,S.char||{});renderCC();$('#charsheet
 $('#charsheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)cd.style=b.dataset.st;else if(b.dataset.k){const need=+b.dataset.need||0;if(b.dataset.pro==='1'&&!PRO){openPro('This is a Pro cosmetic.');return}if(need&&lvl()<need){pop('Unlocks at level '+need);return}cd[b.dataset.k]=b.dataset.v}else return;renderCC()};
 $('#csave').onclick=()=>{S.char=Object.assign({},cd);save();if(me)me.setIcon(mkIcon());$('#charsheet').hidden=true;if(!S.prefs)openSurvey();else{afterSetup();stat('Your character is ready. Tap Start walk.')}};
 $('#chg').onclick=()=>{$('#listsheet').hidden=true;openChar()};
-function startFlow(){if(!S.char)openChar();else if(!S.prefs)openSurvey();else afterSetup()}
+function startFlow(){if(!S.tut){openTut();return}if(!S.char)openChar();else if(!S.prefs)openSurvey();else afterSetup()}
 const DEF_S=()=>({paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[]});
 function uniq(a,key){const m=new Set();return a.filter(x=>{const k=key(x);if(m.has(k))return false;m.add(k);return true})}
 function mergeS(l,c){
@@ -1013,7 +1016,9 @@ async function renderRanks(){
   document.querySelectorAll('#rksc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===rkSc));
   document.querySelectorAll('#rkmet button').forEach(b=>b.classList.toggle('on',b.dataset.met===rkMet));
   X.innerHTML='';
-  $('#rkprize').textContent=rkPer==='mo'?'Monthly prizes are planned for Unfog Pro members on the global board'+(PRO?' (you are eligible)':'')+'. Official rules will be shared before the first prize.':'';
+  if(rkSc==='tm')rkSc='all';if(rkSc==='all')rkMet='mi';
+  $('#rkmet').hidden=rkSc==='all';$('#rkprz').hidden=rkSc!=='all';
+  $('#rkprize').textContent=rkSc==='all'&&rkPer==='mo'?'Prize eligibility'+(PRO?': you are eligible as a Pro member':': planned for Unfog Pro members')+'. Official rules will be shared before the first prize.':'';
   if(!user||!sb){I.textContent='';L.innerHTML='<p class="rkm">Create an account to join the leaderboards and add friends.</p><button class="btn" id="rkjoin">Create account</button>';return}
   I.textContent=rkPer==='wk'?'Weekly ranks reset in '+wkLeft()+' day'+(wkLeft()===1?'':'s')+' (Monday, midnight UTC).':rkPer==='mo'?'Monthly ranks reset in '+daysLeft()+' day'+(daysLeft()===1?'':'s')+' (month ends at midnight UTC).':'All-time totals.';
   if(S.hide)I.textContent+=' You are hidden from public ranks.';
@@ -2123,6 +2128,7 @@ const VSC=[
  ['Level up','New blocks earn XP. Build streaks, collect badges, and unlock new looks for your character.'],
  ['Find and save places','Browse nearby spots with photos, addresses, and reviews. Save your favorites to My board.'],
  ['Explore together','Share walks in the Feed, find a new mystery spot every day, and clear a map with friends in Group fog.'],
+ ['Win monthly prizes','Rank on the Global board by miles. The top walkers each month are planned to win prizes. Official rules come before the first prize.'],
  ['Race your friends','Check the weekly ranks with friends, your state, or everyone. Keep your screen on while you walk.']
 ];
 const VART=[
@@ -2139,6 +2145,7 @@ const VART=[
  ()=>'<div class="va"><div class="a2b">LVL <span id="v2n">1</span></div><div class="a2x"><i></i></div><div class="a2r"><span style="animation-delay:.8s">🔥 7 day streak</span><span style="animation-delay:1.8s">🏅 First 100 blocks</span><span style="animation-delay:2.8s">✨ New outfit unlocked</span></div></div>',
  ()=>'<div class="a3m"></div><div class="a3p" style="left:22%;top:18%;animation-delay:.2s">📍</div><div class="a3p" style="left:62%;top:30%;animation-delay:.6s">📍</div><div class="a3p" style="left:40%;top:52%;animation-delay:1s">📍</div><div class="a3c"><b>☕ Cafe Luna</b> · ★ 4.8<br><small>123 Main St · 0.2 mi</small></div>',
  ()=>'<div class="va" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:30px"><div>👥 🌫️ ❓</div><div style="font-size:15px;opacity:.6">Feed · Group fog · Daily mystery</div></div>',
+ ()=>'<div class="va vpod"><div class="pt">🏆</div><div class="pb"><div style="--h:92px;animation-delay:.9s"><em>🥈</em><b>2</b></div><div style="--h:128px;animation-delay:.3s"><em>🥇</em><b>1</b></div><div style="--h:70px;animation-delay:1.5s"><em>🥉</em><b>3</b></div></div><div class="pl">Global · Miles · Monthly prizes</div></div>',
  ()=>'<div class="va"><div class="a4"><div style="animation-delay:.2s"><span>🥇 Maya</span><span>12.4 mi</span></div><div class="me2" style="animation-delay:.8s"><span>🥈 You</span><span>11.9 mi</span></div><div style="animation-delay:1.4s"><span>🥉 Jordan</span><span>9.8 mi</span></div></div></div>'
 ];
 let vi=0,vt=0,vpause=false,vlast=0,vtick=0;const VD=5200;
@@ -2167,7 +2174,7 @@ function openTut(){
   }
   vShow(0);$('#tutsheet').hidden=false;requestAnimationFrame(vLoop);
 }
-function endTut(){S.tut=1;save();$('#tutsheet').hidden=true;clearInterval(vtick);const v=$('#vframe video');if(v)v.pause()}
+function endTut(){S.tut=1;save();$('#tutsheet').hidden=true;clearInterval(vtick);const v=$('#vframe video');if(v)v.pause();if(!S.char||!S.prefs)startFlow()}
 $('#tutnext').onclick=()=>{if(!$('#vbars').children.length||vi>=VSC.length-1)endTut();else vShow(vi+1)};
 $('#tutskip').onclick=endTut;
 $('#vpp').onclick=()=>{vpause=!vpause;$('#vpp').textContent=vpause?'▶':'⏸'};
