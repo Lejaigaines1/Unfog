@@ -2152,7 +2152,7 @@ $('#boardsheet').addEventListener('click',e=>{
   $('#tipx').onclick=()=>{$('#tip').hidden=true;try{localStorage.setItem('unfog-tip','1')}catch(e){}};
 })();
 /* ---------- Pages, tabs, theme ---------- */
-const PGS={moresheet:['More',0],rksheet:['Ranks',0],placessheet:['Places',0],statsheet:['Stats',1],histsheet:['History',1],exploresheet:['Explore',1],settingsheet:['Settings',1],boardsheet:['My board',1],goalsheet:['Goals',1],prosheet:['Unfog Pro',1],feedsheet:['Feed',0],aisheet:['AI coach',0],mysterysheet:['Daily mystery',1],groupsheet:['Group fog',1],nbsheet:['Neighborhoods',1],blocksheet:['Blocked users',1],fbsheet:['Feedback',1],adminsheet:['Owner dashboard',1],legalsheet:['',1],pdsheet:['',1],usheet:['',1]};
+const PGS={moresheet:['More',0],rksheet:['Ranks',1],placessheet:['Places',0],statsheet:['Stats',1],histsheet:['History',1],exploresheet:['Explore',1],settingsheet:['Settings',1],boardsheet:['My board',1],goalsheet:['Goals',1],prosheet:['Unfog Pro',1],feedsheet:['Feed',0],aisheet:['AI coach',0],mysterysheet:['Daily mystery',1],groupsheet:['Group fog',1],nbsheet:['Neighborhoods',1],blocksheet:['Blocked users',1],fbsheet:['Feedback',1],adminsheet:['Owner dashboard',1],legalsheet:['',1],pdsheet:['',1],usheet:['',1]};
 const PGC={rksheet:'rkclose',placessheet:'plclose',boardsheet:'bdclose',goalsheet:'goalclose',prosheet:'proclose',nbsheet:'nbclose',blocksheet:'bclose',fbsheet:'fbcancel',adminsheet:'adminclose',legalsheet:'legclose',pdsheet:'pdclose',usheet:'uclose'};
 Object.keys(PGS).forEach(id=>{
   const sh=$('#'+id);if(!sh)return;const d=sh.firstElementChild,c=PGS[id];
@@ -2165,7 +2165,7 @@ Object.keys(PGS).forEach(id=>{
 function closePages(){document.querySelectorAll('.sheet.pg').forEach(s=>{s.hidden=true})}
 function toMap(){closePages()}
 function openMore(){renderLists();renderAcct();$('#moresheet').hidden=false}
-const TABS=[['map','🗺️','Map'],['places','🧭','Places'],['feed','👥','Feed'],['ranks','🏆','Ranks'],['more','⋯','More']];
+const TABS=[['map','🗺️','Map'],['places','🧭','Places'],['feed','👥','Feed'],['more','⋯','More']];
 const tabsEl=document.createElement('nav');tabsEl.id='tabs';tabsEl.setAttribute('aria-label','Main');
 tabsEl.innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+'</button>').join('');
 document.body.appendChild(tabsEl);
@@ -2192,7 +2192,7 @@ tabsEl.onclick=e=>{const b=e.target.closest('button');if(b)tabGo(b.dataset.tab)}
 function syncTabs(){
   const vis=id=>{const s=$('#'+id);return s&&!s.hidden};
   let t='map';
-  if(vis('aisheet')&&coachOn())t='coach';else if(vis('feedsheet'))t='feed';else if(vis('rksheet'))t='ranks';else if(vis('placessheet')||vis('pdsheet'))t='places';
+  if(vis('aisheet')&&coachOn())t='coach';else if(vis('feedsheet'))t='feed';else if(vis('rksheet'))t='map';else if(vis('placessheet')||vis('pdsheet'))t='places';
   else if(document.querySelector('.sheet.pg:not([hidden])'))t='more';
   tabsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
 }
