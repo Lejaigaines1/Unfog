@@ -445,6 +445,7 @@ html,body{background:var(--card)}
 <input id="aname" placeholder="Display name" maxlength="20" autocomplete="nickname">
 <input id="aemail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none">
 <input id="apass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+<input id="aref" placeholder="Creator code (optional)" maxlength="20" autocapitalize="characters" autocomplete="off">
 <div class="amsg" id="amsg" role="alert"></div>
 <button class="btn" id="asubmit">Create account</button>
 <button class="btn alt" id="aforgot">Forgot password?</button>
@@ -612,6 +613,7 @@ html,body{background:var(--card)}
 <p class="rkm" id="plnote">Spots near you with photos, addresses, and reviews from other walkers.</p>
 <div class="seg" id="plseg"><button data-pf="">All</button><button data-pf="you">For you</button><button data-pf="Food">Food</button><button data-pf="Shops">Shops</button><button data-pf="Sights">Sights</button></div>
 <div id="pllist"></div>
+<p class="rkm" id="plcredit">Photos come from Wikimedia, other walkers, and Foursquare.</p>
 <p class="rkm">Addresses and photos come from OpenStreetMap and Wikipedia when available. Reviews and walker photos come from Unfog users.</p>
 <button class="btn alt" id="plrefresh">Refresh nearby</button>
 <button class="btn alt" id="plclose">Close</button>
@@ -646,9 +648,19 @@ html,body{background:var(--card)}
 <div class="sheet" id="adminsheet" hidden><div>
 <h2>Owner dashboard</h2>
 <div id="adminbody"></div>
+<button class="btn" id="cropen">Creators</button>
 <button class="btn" id="modopen">Moderation and crash reports</button>
 <button class="btn alt" id="adminrefresh">Refresh</button>
 <button class="btn alt" id="adminclose">Close</button>
+</div></div>
+
+<div class="sheet ov" id="crsheet" hidden><div>
+<div class="phead"><button class="pback" data-close="crsheet" aria-label="Back">‹</button><h1>Creators</h1></div>
+<p class="rkm">Give each creator a code. People who sign up with their link or code are counted for them. Pro counts come from real subscriptions.</p>
+<div class="row"><input id="crname" placeholder="Creator name" maxlength="40"><input id="crcode" placeholder="Code (e.g. SAM10)" maxlength="20" autocapitalize="characters"></div>
+<button class="btn" id="cradd">Add creator</button>
+<div class="amsg" id="crmsg" role="alert"></div>
+<div id="crbody"></div>
 </div></div>
 
 <div class="sheet ov" id="modsheet" hidden><div>
@@ -697,6 +709,12 @@ let S={paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('trailfog-real')||'{}'))}catch(e){}
 const DEF={style:'her',skin:'#f0c4a0',hair:'#4a2f23',top:'#d9577a',bottom:'#2d2a3a',acc:'none',aura:'none'};
 function dnum(){return Math.floor(Date.now()/864e5)}
+try{const rf=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);if(rf.length>=3){localStorage.setItem('unfog-ref',rf);history.replaceState(null,'',location.pathname)}}catch(e){}
+async function claimRef(){
+  let c='';try{c=localStorage.getItem('unfog-ref')||''}catch(e){}
+  if(!c||!sb||!user)return;
+  try{const r=await sb.rpc('claim_referral',{c});if(!r.error)localStorage.removeItem('unfog-ref')}catch(e){}
+}
 let PRO=false,PRO_INFO=null;const CFG={};
 function xpT(){let b=0;const w=S.bxw||{};for(const k in w)b+=+w[k]||0;return cells.size+b}
 function normChar(x){if(x&&typeof x==='object'&&x.style)return Object.assign({},DEF,x);if(x==='boy')return Object.assign({},DEF,{style:'him',skin:'#c68b5f',hair:'#2b1b12',top:'#2f8f83',bottom:'#3b5b92'});if(x==='girl')return Object.assign({},DEF);return null}
@@ -1046,7 +1064,7 @@ async function pullMerge(){
     if(r.error)throw r.error;
     const c=r.data&&r.data.data;
     if(c&&Object.keys(c).length){S=mergeS(S,c);try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}rebuild();try{if(S.home&&!pos&&!homeMoved)map.setView(S.home,15)}catch(e){}}
-    canPush=true;loadPro();checkAdmin();return true;
+    canPush=true;loadPro();checkAdmin();claimRef();return true;
   }catch(e){syncMsg='Could not load your cloud progress. Check your connection.';return false}
 }
 async function pushNow(){
@@ -1066,7 +1084,7 @@ function renderAuth(){
   const up=am==='up';
   $('#atitle').textContent=up?'Create your account':'Log in';
   $('#asub').textContent=up?'Save your walks, pins, and character to the cloud so they follow you to any phone.':'Welcome back. Log in to load your progress.';
-  $('#aforgot').hidden=up;$('#aname').hidden=!up;$('#asubmit').textContent=up?'Create account':'Log in';
+  $('#aforgot').hidden=up;$('#aname').hidden=!up;$('#aref').hidden=!up;try{if(up&&!$('#aref').value)$('#aref').value=localStorage.getItem('unfog-ref')||''}catch(e){}$('#asubmit').textContent=up?'Create account':'Log in';
   $('#aswitch').textContent=up?'I already have an account':'Create a new account';
   $('#apass').autocomplete=up?'new-password':'current-password';
 }
@@ -1080,6 +1098,7 @@ $('#asubmit').onclick=async()=>{
   if(!em||!pw)return msg('Enter your email and a password.');
   if(am==='up'&&pw.length<6)return msg('Use a password with at least 6 characters.');
   $('#asubmit').disabled=true;
+  if(am==='up'){try{const rc=$('#aref').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(rc.length>=3)localStorage.setItem('unfog-ref',rc)}catch(e){}}
   try{
     const r=am==='up'?await sb.auth.signUp({email:em,password:pw,options:{data:{display_name:nm||em.split('@')[0]}}}):await sb.auth.signInWithPassword({email:em,password:pw});
     if(r.error)throw r.error;
@@ -1476,7 +1495,7 @@ $('#hidebtn').onclick=async()=>{S.hide=!S.hide;save();renderPriv();if(user)await
 
 /* ---------- Legal ---------- */
 const LEGAL={
-privacy:['Privacy policy','<p>Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while a walk is running (Start walk is on), and never when no walk is on. In the phone app, tracking can continue while your screen is locked during a walk; your phone shows its normal location indicator, and tracking stops when you end the walk. Your trail, routes, and blocks are saved to your account so they sync between your devices; only you can see your routes. We also save your general area, rounded to about a kilometer, so the map and Places open near you on any device.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li><li>If the app has an error, we receive a short crash report: the error message, app version, device and browser type, the page address, and your account ID. It contains no location data and is deleted after 30 days.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. Friends you add can see short activity posts you share, such as walks, level-ups, and streaks, and you can turn this off in the Feed page. If you join a Group fog, members of that group can see your display name and the map blocks you share with it (squares about 55 meters wide), but not your routes or times.</p><p>Posts, photos, comments, and stories you share are visible to other signed-in users, or only to your followers if you turn that on in your profile. Stories disappear after 24 hours. Photos, including your profile photo, are stored in a public file location, so anyone with a photo link can open it; location data is removed before upload. Direct messages are stored on our servers and are visible to you and the person you message. Likes, comments, and view counts on your posts are public by default and you can hide them in Settings. Story view counts are only visible to you. Followers, and who you follow, are visible to other signed-in users. We may review reported content, remove it, and restrict accounts that break the rules, and we filter some offensive language from posts, comments, messages, reviews, names, and usernames. You can delete your posts and comments any time, and block or report people and posts. The Pro AI coach sends your messages and a few summary stats to Anthropic, the company behind Claude, to write replies; your chat history is kept on your device, not on our servers. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, and a walking-route service. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Tracking, photos, and deleting your account</h3><p>We do not track you across other apps or websites, and Unfog shows no ads. Unfog only opens your camera or photos when you choose to add a picture. Deleting your account removes your cloud data. It does not cancel a subscription bought through Apple or Google; cancel that in the subscription settings on your phone.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: {{CONTACT}}.</p>'],
+privacy:['Privacy policy','<p>Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while a walk is running (Start walk is on), and never when no walk is on. In the phone app, tracking can continue while your screen is locked during a walk; your phone shows its normal location indicator, and tracking stops when you end the walk. Your trail, routes, and blocks are saved to your account so they sync between your devices; only you can see your routes. We also save your general area, rounded to about a kilometer, so the map and Places open near you on any device.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li><li>If the app has an error, we receive a short crash report: the error message, app version, device and browser type, the page address, and your account ID. It contains no location data and is deleted after 30 days.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. Friends you add can see short activity posts you share, such as walks, level-ups, and streaks, and you can turn this off in the Feed page. If you join a Group fog, members of that group can see your display name and the map blocks you share with it (squares about 55 meters wide), but not your routes or times.</p><p>Posts, photos, comments, and stories you share are visible to other signed-in users, or only to your followers if you turn that on in your profile. Stories disappear after 24 hours. Photos, including your profile photo, are stored in a public file location, so anyone with a photo link can open it; location data is removed before upload. Direct messages are stored on our servers and are visible to you and the person you message. Likes, comments, and view counts on your posts are public by default and you can hide them in Settings. Story view counts are only visible to you. Followers, and who you follow, are visible to other signed-in users. We may review reported content, remove it, and restrict accounts that break the rules, and we filter some offensive language from posts, comments, messages, reviews, names, and usernames. You can delete your posts and comments any time, and block or report people and posts. The Pro AI coach sends your messages and a few summary stats to Anthropic, the company behind Claude, to write replies; your chat history is kept on your device, not on our servers. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, a walking-route service, and Wikimedia. To show photos of restaurants and shops, the name and street location of the place (never your own location or account) goes through our server to Foursquare, and photo lookups are saved for about a week. If you sign up with a creator code or link, we record which creator it was so they can be credited. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Tracking, photos, and deleting your account</h3><p>We do not track you across other apps or websites, and Unfog shows no ads. Unfog only opens your camera or photos when you choose to add a picture. Deleting your account removes your cloud data. It does not cancel a subscription bought through Apple or Google; cancel that in the subscription settings on your phone.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: {{CONTACT}}.</p>'],
 terms:['Terms of use','<p>Last updated December 2026.</p><h3>Walk safely</h3><p>Pay attention to traffic and your surroundings. Do not look at your phone while crossing streets, and never use Unfog while driving. Stay out of private property and places that are closed or unsafe.</p><h3>Fair play</h3><p>Unfog counts walking and running only. Do not fake your location, use a vehicle, or use tools to inflate your stats. We may remove cheaters from leaderboards and withhold rewards.</p><h3>Your account and content</h3><p>Choose a display name that is not offensive or misleading. We do not allow harassment, hate, sexual content, threats, or other offensive content. We review reports, and we may remove content, restrict accounts, or ban users who break these rules. You can report or block other users. Reviews and photos you post are visible to other signed-in users, must be about the place, and must not be offensive, misleading, or show other people or private information. We may remove them.</p><h3>Unfog Pro</h3><p>Unfog Pro is an optional paid subscription processed by Stripe at the price shown when you subscribe. It renews automatically each month or year until you cancel. You can cancel any time from Manage subscription in the Unfog Pro screen, and you keep Pro until the end of the period you paid for. Refunds are handled case by case. We will give notice before any price change takes effect at your next renewal.</p><h3>Prizes</h3><p>Any prizes or contests, including any prize pool for Unfog Pro members, will have their own official rules, which will be shared before they begin. Prizes may not be available where prohibited by law.</p><h3>No guarantees</h3><p>Unfog is provided as is. Location and map data can be inaccurate, and routes and suggestions may not be safe or open. You use the app at your own risk, and to the extent the law allows, we are not responsible for injuries or losses from using it.</p><h3>Changes</h3><p>We may update these terms. Continuing to use Unfog means you accept the new terms.</p><h3>Contact</h3><p>Questions: {{CONTACT}}.</p>']
 };
 const CONTACT_EMAIL='';
@@ -1937,7 +1956,25 @@ async function plPhoto(p){
       if(r.ok){const j=await r.json(),pg=j.query&&j.query.pages?Object.values(j.query.pages):[];const g=pg.find(x=>/\.(jpe?g|png)$/i.test(x.title||'')&&x.imageinfo&&x.imageinfo[0]&&x.imageinfo[0].thumburl);if(g)u=g.imageinfo[0].thumburl}
     }
   }catch(e){}
+  if(!u&&sb&&user&&!phOff)u=await phFsq(p);
   PHC[p.id]=u;return u;
+}
+let phOff=false,phRun=0;const phWait=[];
+function phSlot(){return new Promise(r=>{const go=()=>{if(phRun<3){phRun++;r()}else phWait.push(go)};go()})}
+function phDone(){phRun--;const n=phWait.shift();if(n)n()}
+function phCache(id,u){try{const c=JSON.parse(localStorage.getItem('unfog-phc2')||'{}');if(u!==undefined){c[id]=[u||0,Date.now()];const ks=Object.keys(c);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete c[k]);localStorage.setItem('unfog-phc2',JSON.stringify(c));return}const e=c[id];return e&&Date.now()-e[1]<6048e5?e:null}catch(x){return null}}
+async function phFsq(p){
+  const e=phCache(p.id);if(e)return e[0]||null;
+  await phSlot();
+  try{
+    if(phOff)return null;
+    const r=await sb.functions.invoke('place-photo',{body:{id:p.id,name:p.n,lat:p.la,lon:p.lo}});
+    const d=r&&r.data;if(!d)return null;
+    if(d.off){phOff=true;return null}
+    if(d.err||d.limit)return null;
+    const u=d.url&&/^https:\/\//.test(d.url)?d.url:null;
+    phCache(p.id,u);return u;
+  }catch(x){return null}finally{phDone()}
 }
 async function plPhotoUrl(p){const o=RV[p.id];if(o&&o.ph)return pubPhoto(o.ph);return await plPhoto(p)}
 async function plPhotoSet(p){
@@ -2162,6 +2199,33 @@ async function openAdmin(){
      +'<h3>Reports</h3>'+((d.reports||[]).length?d.reports.map(x=>'<div class="item"><span><b>'+esc(x.target_name||'Unknown user')+'</b><small>'+esc(x.reason||'')+' · '+esc(dt(x.created_at))+(x.flagged?' · flagged':'')+'</small></span>'+(x.target_id?'<button data-flag="'+esc(x.target_id)+'" data-to="'+(x.flagged?0:1)+'">'+(x.flagged?'Unflag':'Flag')+'</button>':'')+'</div>').join('')+'<p class="rkm">Flagging hides a user from every leaderboard and prize list.</p>':'<p class="rkm">No reports.</p>');
   }catch(e){box.innerHTML='<p class="rkm">Could not load the dashboard. Make sure the owner SQL has been run and this account is an admin.</p>'}
 }
+async function loadCreators(){
+  const B=$('#crbody');B.innerHTML='<p class="rkm">Loading…</p>';
+  try{
+    const d=await rp('admin_creators_list'),base=location.origin+location.pathname;
+    B.innerHTML=d.length?d.map(x=>{
+      const link=base+'?ref='+x.code;
+      return '<div class="rvi" data-cid="'+x.id+'"><b>'+esc(x.name)+'</b> <span class="rkm">code '+esc(x.code)+(x.active?'':' · paused')+'</span>'
+       +'<div class="sgrid" style="margin-top:8px"><div><b>'+x.signups+'</b><span>sign-ups</span></div><div><b>'+x.pro_now+'</b><span>Pro now</span></div><div><b>'+x.pro_ever+'</b><span>ever Pro</span></div></div>'
+       +'<div class="rkm" style="margin-top:6px">'+x.signups7+' sign-up'+(x.signups7==1?'':'s')+' this week · about $'+Number(x.mrr||0).toFixed(2)+' a month from their Pro members · conversion '+(x.signups?Math.round(100*x.pro_ever/x.signups):0)+'%</div>'
+       +'<div class="row" style="margin-top:8px"><button class="sbtn" data-cc="copy" data-link="'+esc(link)+'">Copy link</button><button class="sbtn alt" data-cc="'+(x.active?'pause':'resume')+'">'+(x.active?'Pause':'Resume')+'</button><button class="sbtn alt" data-cc="del">Delete</button></div></div>'}).join(''):'<p class="rkm">No creators yet. Add one above.</p>';
+  }catch(e){B.innerHTML='<p class="rkm">Could not load. Run Unfog setup batch 13 in Supabase and make sure this account is an admin.</p>'}
+}
+$('#cropen').onclick=()=>{$('#crsheet').hidden=false;$('#crmsg').textContent='';loadCreators()};
+$('#cradd').onclick=async()=>{
+  const m=$('#crmsg');m.textContent='';
+  try{await rp('admin_creator_add',{nm:$('#crname').value,cd:$('#crcode').value});$('#crname').value='';$('#crcode').value='';loadCreators()}catch(e){m.textContent=e.message}
+};
+$('#crbody').onclick=async e=>{
+  const b=e.target.closest('button[data-cc]');if(!b)return;
+  const card=b.closest('[data-cid]'),id=+card.dataset.cid,a=b.dataset.cc;
+  try{
+    if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.link);b.textContent='Copied'}catch(x){prompt('Copy this link',b.dataset.link)}return}
+    if(a==='del'){if(!confirm('Delete this creator and their referral records?'))return;await rp('admin_creator_set',{cid:id,act:false,del:true})}
+    else await rp('admin_creator_set',{cid:id,act:a==='resume',del:false});
+    loadCreators();
+  }catch(x){$('#crmsg').textContent=x.message}
+};
 let modT='rep';
 async function openMod(t){
   if(t)modT=t;$('#modsheet').hidden=false;
