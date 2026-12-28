@@ -169,6 +169,11 @@ a.btn{text-decoration:none;text-align:center}
 .bcol i{display:block;width:100%;background:var(--pu);border-radius:5px 5px 0 0;min-height:2px}
 .bcol b{font-size:10px;color:var(--tx);min-height:12px}
 .bd2{top:calc(166px + env(safe-area-inset-top,0px))}
+.sn1{top:calc(218px + env(safe-area-inset-top,0px))}
+.snapi{width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);overflow:hidden;background:#6c4bd6;position:relative}.snapi img{width:100%;height:100%;object-fit:cover;display:block}.snapi b{position:absolute;right:-2px;bottom:-2px;background:#6c4bd6;color:#fff;border-radius:9px;font-size:11px;padding:1px 5px;border:2px solid #fff}
+.snapi.mine{border-color:#6c4bd6}
+#snpv img,#snvimg img{width:100%;border-radius:14px;display:block;max-height:55vh;object-fit:cover}
+#snpv{margin-top:10px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .bcard{background:var(--bd);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .bimg{height:104px;display:grid;place-items:center;font-size:34px;overflow:hidden}
@@ -207,7 +212,16 @@ html,body{background:var(--card)}
 #authsheet,#survey,#tutsheet,#charsheet{background:var(--card)}
 .sheet{position:fixed;z-index:700;inset:0;background:var(--card);display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet>div{background:transparent;max-width:520px;max-height:none;min-height:100%;margin:0 auto;border-radius:0;padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(30px + env(safe-area-inset-bottom,0px))}
-.sheet.pg{z-index:640}
+.uim{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px}
+.uim>div{background:var(--card);color:var(--fg,inherit);border-radius:18px;padding:20px;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.uim p{margin:0 0 16px;line-height:1.45;white-space:pre-line;word-break:break-word}
+.uim .row{display:flex;gap:10px;margin:0}.uim .row .btn{flex:1;margin:0}
+.uim .btn.danger{background:#e5484d;color:#fff}
+.sheet.pg{z-index:640;overscroll-behavior-y:contain}
+#aivp{border:1px solid var(--bd,#ddd);border-radius:14px;padding:12px;margin:10px 0}
+#aivp select{width:100%;margin:8px 0;min-height:44px;font-size:16px}
+#aimic.on{background:#e5484d;color:#fff}
+#ptr{font-weight:600}
 .sheet.pg>div{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 #pinsheet{background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 #pinsheet>div{background:var(--card);width:100%;max-width:520px;min-height:0;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));margin:0}
@@ -290,6 +304,22 @@ html,body{background:var(--card)}
 #thrsheet>div{display:flex;flex-direction:column;min-height:100%}#thrsheet .chat{flex:1}
 .av{overflow:hidden;position:relative}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.avbtn{position:relative;background:none;padding:0;flex:none;border-radius:50%}.avbtn em{position:absolute;right:-2px;bottom:-2px;background:var(--btn);color:var(--btnt);width:26px;height:26px;border-radius:50%;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:2}
 @media(min-width:760px){.sheet>div{max-width:620px;margin-left:auto;margin-right:auto}.sheet.pg>div{padding-left:16px;padding-right:16px}#tabs{padding-left:max(0px,calc((100% - 620px)/2));padding-right:max(0px,calc((100% - 620px)/2))}}
+.ledhd{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.ledhd b{font-family:'Fraunces',Georgia,serif;font-size:18px}.ledhd .ch{padding:8px 16px;border-radius:14px;font-size:18px;font-weight:700}
+.ledg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.ledg .dw{font-style:normal;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+.ld{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;background:var(--bd);color:var(--tx)}
+.ld span{font-size:11px;opacity:.8;line-height:1}.ld b{font-size:13px;line-height:1.1}
+.ld.g{background:#2fb860;color:#fff}.ld.r{background:#e5484d;color:#fff}.ld.fut{opacity:.35}.ld.tdy{background:var(--bd)}.ld.now{outline:2px solid var(--pu);outline-offset:1px}
+.ledkey{display:flex;gap:16px;font-size:12px;color:var(--mut);margin:10px 0 4px}.ledkey i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}.ledkey i.g{background:#2fb860}.ledkey i.r{background:#e5484d}
+.tag{font-style:normal;font-size:11px;font-weight:700;background:var(--bd);border-radius:8px;padding:2px 7px;margin-left:4px}
+#wlist .ch,.item .ch{padding:6px 12px;border-radius:14px;font-size:13px;font-weight:700}
+.tgl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tgl .ch{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;text-align:left}.tgl .ch small{font-size:11px;opacity:.75;font-weight:400}.tgl .ch.on{background:var(--btn);color:var(--btnt)}
+.tpr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.tpr.now{background:var(--bd);margin:0 -8px;padding:10px 8px;border-radius:12px}.tpr.rest{opacity:.55}
+.tpd{width:44px;text-align:center}.tpd b{display:block;font-size:14px}.tpd small{font-size:11px;color:var(--mut)}.tpt{flex:1;min-width:0}.tpt b{display:block;font-size:15px}.tpt small{display:block;font-size:12px;color:var(--mut)}.tpr>span{font-size:18px;width:24px;text-align:center}
+#trainbody input{width:100%;margin-top:8px}
+.swhead{display:flex;gap:12px;align-items:center;background:var(--bd);border-radius:16px;padding:14px;margin-top:10px}.swhead i{font-size:36px;font-style:normal}.swhead b{font-size:18px;display:block}.swhead small,.swtip small{display:block;font-size:13px;color:var(--mut)}
+.swtip{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd)}.swtip i{font-size:24px;font-style:normal}.swtip b{font-size:15px;display:block}
+#swbn{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;right:12px;z-index:2000;background:#1c4fb8;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}#swbn span{flex:1}#swbn button{color:#fff;font-size:16px;padding:4px 8px}
+#wesheet input,#wesheet select{width:100%;min-height:44px;font-size:16px;margin-top:6px}
 </style></head>
 <body>
 <div id="startscr" role="img" aria-label="Unfog"><h1>Unfog</h1><div class="tg">Walk. Clear the fog.</div><div id="fps"></div></div>
@@ -300,6 +330,7 @@ html,body{background:var(--card)}
 <button class="rkb goalb" id="goalb" aria-label="Daily goal"></button>
 <button class="rkb pl1" id="placesb" aria-label="Places nearby">🧭</button>
 <button class="rkb bd2" id="boardb" aria-label="My board">🗂️</button>
+<button class="rkb sn1" id="snapb" aria-label="Post a snap">📸</button>
 <div class="top">Unfog <span class="lv" id="lv"></span><small id="blk"></small><div class="xpb"><i id="xp"></i></div></div>
 <div id="rec" hidden></div>
 <div class="bar">
@@ -326,7 +357,10 @@ html,body{background:var(--card)}
 <button data-go="boardsheet"><i>🗂️</i><b>My board</b><small>Your saved places</small></button>
 <button data-go="goalsheet"><i>🎯</i><b>Goals</b><small>Daily goal and weekly quests</small></button>
 <button data-go="statsheet"><i>📊</i><b>Stats</b><small>Streaks, records, badges</small></button>
-<button data-go="histsheet"><i>🕘</i><b>History</b><small>Walks and discoveries</small></button>
+<button data-go="histsheet"><i>🕘</i><b>History</b><small>Walks, discoveries, edit (Pro)</small></button>
+<button data-go="ledgersheet"><i>📅</i><b>Mile Ledger</b><small>Green days and red days</small></button>
+<button data-go="trainsheet"><i>🏃</i><b>Training plan</b><small>Marathon, track and more (Pro)</small></button>
+<button data-go="smartsheet"><i>🌦️</i><b>Smart walking</b><small>Rain, wind and daylight (Pro)</small></button>
 <button data-act="sme"><i>👤</i><b>My profile</b><small>Posts, followers, bio</small></button>
 <button data-act="smsg"><i>✉️</i><b>Messages</b><small>Chat with friends</small></button>
 <button data-go="aisheet"><i>✨</i><b>AI coach</b><small>Walking, food and goals (Pro)</small></button>
@@ -335,6 +369,7 @@ html,body{background:var(--card)}
 <button data-go="exploresheet"><i>🗺️</i><b>Explore</b><small>Routes, neighborhoods, fog</small></button>
 <button data-act="chg"><i>🧍</i><b>Character</b><small>Look and unlocks</small></button>
 <button data-act="retut"><i>🎬</i><b>Video tutorial</b><small>Watch how Unfog works</small></button>
+<button data-act="instb" id="insttile"><i>📲</i><b>Add to Home Screen</b><small>Open Unfog like a real app</small></button>
 <button data-act="fbopen"><i>💬</i><b>Feedback</b><small>Report a bug or idea</small></button>
 <button data-go="settingsheet"><i>⚙️</i><b>Settings</b><small>Appearance, privacy, account</small></button>
 </div>
@@ -445,7 +480,7 @@ html,body{background:var(--card)}
 <input id="aname" placeholder="Display name" maxlength="20" autocomplete="nickname">
 <input id="aemail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none">
 <input id="apass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
-<input id="aref" placeholder="Creator code (optional)" maxlength="20" autocapitalize="characters" autocomplete="off">
+<input id="aref" placeholder="Referral code (optional)" maxlength="20" autocapitalize="characters" autocomplete="off">
 <div class="amsg" id="amsg" role="alert"></div>
 <button class="btn" id="asubmit">Create account</button>
 <button class="btn alt" id="aforgot">Forgot password?</button>
@@ -503,8 +538,34 @@ html,body{background:var(--card)}
 </div></div>
 
 <div class="sheet pg" id="histsheet" hidden><div>
-<h3>Walk history</h3><div id="wlist"></div>
+<h3>Walk history</h3><button class="btn alt" id="wadd">+ Add a treadmill or indoor walk</button><p class="rkm">Added and edited walks show in your calendar and stats. They never count toward leaderboards, quests or your map.</p><div id="wlist"></div>
 <h3>Discoveries</h3><div id="dlist"></div>
+</div></div>
+
+<div class="sheet pg" id="ledgersheet" hidden><div>
+<h3>Mile Ledger</h3><p class="rkm">Every day at a glance. Green means you moved, red means you did not. Tap a day for details.</p>
+<div id="ledbody"></div>
+</div></div>
+
+<div class="sheet pg" id="trainsheet" hidden><div>
+<h3>Training plan</h3>
+<div id="trainbody"></div>
+</div></div>
+
+<div class="sheet pg" id="smartsheet" hidden><div>
+<h3>Smart walking</h3><p class="rkm">Checks the sky near you and adjusts your walk.</p>
+<div id="smartbody"></div>
+</div></div>
+
+<div class="sheet ov" id="wesheet" hidden><div>
+<div class="phead"><button class="pback" data-close="wesheet" aria-label="Back">‹</button><h1 id="wetitle">Add indoor walk</h1></div>
+<label class="rkm" for="wedate">Date</label><input type="date" id="wedate">
+<label class="rkm" for="wemi">Miles</label><input type="number" id="wemi" inputmode="decimal" min="0.1" max="100" step="0.01" placeholder="3.1">
+<label class="rkm" for="wemn">Minutes</label><input type="number" id="wemn" inputmode="numeric" min="0" max="1440" step="1" placeholder="30">
+<label class="rkm" for="wety">Type</label><select id="wety"><option>Treadmill</option><option>Indoor track</option><option>Gym</option><option>Outdoor</option><option>Other</option></select>
+<p class="rkm">This will not count toward leaderboards, quests or your map.</p>
+<button class="btn" id="wesave">Save</button>
+<button class="btn alt danger" id="wedel" hidden>Delete walk</button>
 </div></div>
 
 <div class="sheet pg" id="exploresheet" hidden><div>
@@ -652,6 +713,36 @@ html,body{background:var(--card)}
 <button class="btn" id="modopen">Moderation and crash reports</button>
 <button class="btn alt" id="adminrefresh">Refresh</button>
 <button class="btn alt" id="adminclose">Close</button>
+</div></div>
+
+<div class="sheet ov" id="snapsheet" hidden><div>
+<div class="phead"><button class="pback" data-close="snapsheet" aria-label="Back">‹</button><h1>New snap</h1></div>
+<p class="rkm">Your friends (people you follow who follow you back) see this photo pinned on the map where you are, for 24 hours. Then it disappears.</p>
+<div class="row"><button class="btn" id="snapcam">📷 Take photo</button><button class="btn alt" id="snaplib">Choose photo</button></div>
+<input type="file" id="snapfile" accept="image/*" capture="environment" hidden><input type="file" id="snapfile2" accept="image/*" hidden>
+<div id="snpv"></div>
+<input class="soc" id="snapcap" maxlength="120" placeholder="Add a caption (optional)" autocomplete="off">
+<p class="rkm" id="snapwhere"></p>
+<div class="amsg" id="snapmsg" role="alert"></div>
+<button class="btn" id="snappost" disabled>Post snap</button>
+<p class="rkm">Unfog only opens your camera when you tap Take photo. Photos are never posted to the public feed.</p>
+</div></div>
+
+<div class="sheet ov" id="snapview" hidden><div>
+<div class="phead"><button class="pback" data-close="snapview" aria-label="Back">‹</button><h1 id="snvname">Snap</h1></div>
+<div id="snvimg"></div>
+<p id="snvcap" style="margin:10px 0 2px"></p>
+<p class="rkm" id="snvmeta"></p>
+<div class="row"><button class="btn alt" id="snvprev">‹ Newer</button><button class="btn alt" id="snvnext">Older ›</button></div>
+<button class="btn alt" id="snvact">Report</button>
+</div></div>
+
+<button id="instb" hidden></button>
+<div class="sheet ov" id="instsheet" hidden><div>
+<div class="phead"><button class="pback" data-close="instsheet" aria-label="Back">‹</button><h1>Add to Home Screen</h1></div>
+<p class="rkm">Put Unfog on your phone like an app. It opens full screen with no browser bars.</p>
+<div id="instbody"></div>
+<button class="btn" id="instgo" hidden>Install Unfog</button>
 </div></div>
 
 <div class="sheet ov" id="crsheet" hidden><div>
@@ -879,7 +970,7 @@ function stopWalk(record){
   clearInterval(tm);try{wl&&wl.release()}catch(e){}wl=null;
   if(cur&&record){
     const mins=(Date.now()-cur.t0)/60000;S.min+=mins;
-    if(cur.mi>0)S.walks.unshift({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0,t:Date.now()});
+    if(cur.mi>0){S.walks.unshift({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0,t:Date.now()});S.walks.sort((a,b)=>(b.t||0)-(a.t||0))}
     S.walks=S.walks.slice(0,PRO?500:30);if(cur.mi>=0.05){qAdd('wk');recUpd({mi:cur.mi,mn:mins,nw:cur.nw,fs:cur.fs||0})}qCheck();checkBadges(true);save();pushNow();
     stat('Walk saved: '+cur.mi.toFixed(2)+' miles, '+cur.nw+' new blocks.');
     showSummary({d:new Date().toLocaleDateString(),mi:cur.mi,mn:mins,nw:cur.nw,pts:cur.pts||[]});
@@ -918,12 +1009,12 @@ function drawPins(){
 function renderLists(){
   renderDisc();renderPriv();renderRecs();regUI();renderAdv();proUI();checkBadges(false);const st=streak(),done=(S.days||[]).includes(today());
   $('#bdg').innerHTML='<div class="acct">'+(st?'🔥 <b>'+st+'-day streak</b>'+(done?'':'. Walk today to keep it going.'):'Walk today to start a streak.')+'</div><div class="bgrid">'+BADGES.map(b=>'<div class="bd'+(S.bd.includes(b[0])?'':' off')+'"><i>'+b[1]+'</i>'+b[2]+'</div>').join('')+'</div>';
-  $('#wlist').innerHTML=S.walks.length?S.walks.map(w=>`<div class="item"><span><b>${w.d}</b><small>${w.mi.toFixed(2)} mi, ${Math.round(w.mn)} min, ${w.nw} new blocks</small></span></div>`).join(''):'<p style="color:var(--mut);margin-top:8px">No walks yet.</p>';
+  $('#wlist').innerHTML=wlistHTML();
 }
 $('#saved').onclick=()=>{renderLists();renderAcct();$('#listsheet').hidden=false};
 $('#lclose').onclick=()=>$('#listsheet').hidden=true;
-$('#reset').onclick=()=>{
-  if(!confirm('Reset all your progress?'))return;
+$('#reset').onclick=async ()=>{
+  if(!await uiConfirm('Reset all your progress?','Reset',1))return;
   if(cur)stopWalk(false);
   S={paths:[],tc:[],mi:0,min:0,cal:0,pins:[],walks:[],char:S.char,prefs:S.prefs,seen:[]};cells.clear();save();fog.redraw();drawPins();renderStats();renderLists();
 };
@@ -1027,7 +1118,7 @@ function mergeS(l,c){
   o.paths=uniq((c.paths||[]).concat(l.paths||[]),p=>JSON.stringify([p[0],p.length]));
   o.tc=Array.from(new Set((c.tc||[]).concat(l.tc||[])));
   o.pins=uniq((l.pins||[]).concat(c.pins||[]),p=>p.n+'|'+(+p.la).toFixed(4)+'|'+(+p.lo).toFixed(4));
-  o.walks=uniq((c.walks||[]).concat(l.walks||[]),w=>w.d+'|'+(+w.mi).toFixed(3)).slice(0,PRO?500:30);
+  {const dl=new Set((c.wdel||[]).concat(l.wdel||[]));o.wdel=Array.from(dl).slice(-300);o.walks=uniq((l.walks||[]).concat(c.walks||[]),w=>w.t||(w.d+'|'+(+w.mi).toFixed(3))).filter(w=>!(w.t&&dl.has(w.t))).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,PRO?500:30)}
   o.seen=Array.from(new Set((c.seen||[]).concat(l.seen||[]))).slice(-300);
   o.mi=Math.max(c.mi||0,l.mi||0);o.min=Math.max(c.min||0,l.min||0);o.cal=Math.max(c.cal||0,l.cal||0);
   o.char=normChar(c.char)||normChar(l.char);
@@ -1044,7 +1135,7 @@ function mergeS(l,c){
   o.lv=Object.assign({},c.lv||{});Object.keys(l.lv||{}).forEach(k=>{o.lv[k]=Math.max(o.lv[k]||0,l.lv[k])});
   o.bxw=Object.assign({},c.bxw||{});Object.keys(l.bxw||{}).forEach(k=>{o.bxw[k]=Math.max(o.bxw[k]||0,l.bxw[k])});
   o.regrow=l.regrow!==undefined?l.regrow:c.regrow;
-  ['gs','gv','ms','noact','pst','ai','lok','aic','home'].forEach(k=>{o[k]=l[k]!==undefined?l[k]:c[k]});o.msd=Array.from(new Set((c.msd||[]).concat(l.msd||[])));
+  ['gs','gv','ms','noact','pst','ai','lok','aic','home','plan','sw'].forEach(k=>{o[k]=l[k]!==undefined?l[k]:c[k]});o.msd=Array.from(new Set((c.msd||[]).concat(l.msd||[])));
   o.fzd=Array.from(new Set((c.fzd||[]).concat(l.fzd||[]))).sort().slice(-60);o.fzw=[c.fzw,l.fzw].filter(Boolean).sort().pop();
   if(l.rtw&&c.rtw)o.rtw=l.rtw.w>c.rtw.w?l.rtw:c.rtw.w>l.rtw.w?c.rtw:{w:l.rtw.w,n:Math.max(l.rtw.n||0,c.rtw.n||0)};else o.rtw=l.rtw||c.rtw;
   {const a=l.rec||{},b=c.rec||{},r={};['lw','bd','bw','bn','ls'].forEach(k=>{r[k]=Math.max(a[k]||0,b[k]||0)});r.bp=(a.bp&&b.bp)?Math.min(a.bp,b.bp):(a.bp||b.bp||0);o.rec=r}
@@ -1064,7 +1155,7 @@ async function pullMerge(){
     if(r.error)throw r.error;
     const c=r.data&&r.data.data;
     if(c&&Object.keys(c).length){S=mergeS(S,c);try{localStorage.setItem('trailfog-real',JSON.stringify(S))}catch(e){}rebuild();try{if(S.home&&!pos&&!homeMoved)map.setView(S.home,15)}catch(e){}}
-    canPush=true;loadPro();checkAdmin();claimRef();return true;
+    canPush=true;loadPro();checkAdmin();claimRef();loadSnaps();snapCleanup();return true;
   }catch(e){syncMsg='Could not load your cloud progress. Check your connection.';return false}
 }
 async function pushNow(){
@@ -1119,20 +1210,20 @@ $('#acct').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='asin'){$('#listsheet').hidden=true;openAuth('up')}
   else if(b.id==='adel'){
-    if(PRO&&!(PRO_INFO&&PRO_INFO.cancel_at_period_end)){alert('You have an active Unfog Pro subscription. Open Unfog Pro and tap Manage subscription to cancel it first, so you are not charged again. Then you can delete your account.');return}
-    if(!confirm('Delete your account? Your cloud data, ranks, and friends will be permanently removed.'))return;
-    if(!confirm('This cannot be undone. Delete everything?'))return;
+    if(PRO&&!(PRO_INFO&&PRO_INFO.cancel_at_period_end)){await uiAlert('You have an active Unfog Pro subscription. Open Unfog Pro and tap Manage subscription to cancel it first, so you are not charged again. Then you can delete your account.');return}
+    if(!await uiConfirm('Delete your account? Your cloud data, ranks, and friends will be permanently removed.','Delete account',1))return;
+    if(!await uiConfirm('This cannot be undone. Delete everything?','Delete everything',1))return;
     b.disabled=true;
     try{
       const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;
       try{await sb.auth.signOut()}catch(e){}
       try{localStorage.removeItem('trailfog-real');localStorage.removeItem('unfog-guest')}catch(e){}
       location.reload();
-    }catch(e){b.disabled=false;alert('Could not delete the account. Check your connection and try again.')}
+    }catch(e){b.disabled=false;await uiAlert('Could not delete the account. Check your connection and try again.')}
   }
   else if(b.id==='asout'){
     const ok=await pushNow();
-    if(!ok&&!confirm('Your latest progress could not be saved to the cloud. Sign out anyway?'))return;
+    if(!ok&&!await uiConfirm('Your latest progress could not be saved to the cloud. Sign out anyway?','Sign out',0))return;
     try{await sb.auth.signOut()}catch(e){}
     try{localStorage.removeItem('trailfog-real');localStorage.removeItem('unfog-guest')}catch(e){}
     location.reload();
@@ -1264,7 +1355,7 @@ $('#rksheet').onclick=async e=>{
     b.disabled=true;const r=await sb.rpc('join_team',{team_code:c});b.disabled=false;
     if(r.error)m.textContent='No team has that code.';else renderRanks();
   }
-  else if(b.id==='tmleave'){if(confirm('Leave this team?')){await sb.rpc('leave_team');renderRanks()}}
+  else if(b.id==='tmleave'){if(await uiConfirm('Leave this team?','Leave',1)){await sb.rpc('leave_team');renderRanks()}}
   else if(b.dataset.add){b.disabled=true;if(await addFriend(b.dataset.add))renderRanks();else b.disabled=false}
   else if(b.dataset.rm){b.disabled=true;const r=await sb.from('friends').delete().eq('user_id',user.id).eq('friend_id',b.dataset.rm);if(r.error)b.disabled=false;else renderRanks()}
   else if(b.id==='rkcopy'){try{await navigator.clipboard.writeText(myCode||'');b.textContent='Copied'}catch(x){b.textContent=myCode||''}}
@@ -1477,7 +1568,7 @@ async function openBlocked(){
     L.innerHTML=ids.map(i=>'<div class="item"><span><b>'+esc(nm[i]||'Walker')+'</b></span><button data-ub="'+i+'">Unblock</button></div>').join('');
   }catch(e){L.innerHTML='<p class="rkm">Could not load blocked users.</p>'}
 }
-$('#blkopen').onclick=()=>{if(!user||!sb){alert('Sign in to use block and report.');return}openBlocked()};
+$('#blkopen').onclick=async ()=>{if(!user||!sb){await uiAlert('Sign in to use block and report.');return}openBlocked()};
 $('#blocksheet').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='bclose')$('#blocksheet').hidden=true;
@@ -1495,11 +1586,11 @@ $('#hidebtn').onclick=async()=>{S.hide=!S.hide;save();renderPriv();if(user)await
 
 /* ---------- Legal ---------- */
 const LEGAL={
-privacy:['Privacy policy','<p>Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while a walk is running (Start walk is on), and never when no walk is on. In the phone app, tracking can continue while your screen is locked during a walk; your phone shows its normal location indicator, and tracking stops when you end the walk. Your trail, routes, and blocks are saved to your account so they sync between your devices; only you can see your routes. We also save your general area, rounded to about a kilometer, so the map and Places open near you on any device.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li><li>If the app has an error, we receive a short crash report: the error message, app version, device and browser type, the page address, and your account ID. It contains no location data and is deleted after 30 days.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. Friends you add can see short activity posts you share, such as walks, level-ups, and streaks, and you can turn this off in the Feed page. If you join a Group fog, members of that group can see your display name and the map blocks you share with it (squares about 55 meters wide), but not your routes or times.</p><p>Posts, photos, comments, and stories you share are visible to other signed-in users, or only to your followers if you turn that on in your profile. Stories disappear after 24 hours. Photos, including your profile photo, are stored in a public file location, so anyone with a photo link can open it; location data is removed before upload. Direct messages are stored on our servers and are visible to you and the person you message. Likes, comments, and view counts on your posts are public by default and you can hide them in Settings. Story view counts are only visible to you. Followers, and who you follow, are visible to other signed-in users. We may review reported content, remove it, and restrict accounts that break the rules, and we filter some offensive language from posts, comments, messages, reviews, names, and usernames. You can delete your posts and comments any time, and block or report people and posts. The Pro AI coach sends your messages and a few summary stats to Anthropic, the company behind Claude, to write replies; your chat history is kept on your device, not on our servers. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, a walking-route service, and Wikimedia. To show photos of restaurants and shops, the name and street location of the place (never your own location or account) goes through our server to Foursquare, and photo lookups are saved for about a week. If you sign up with a creator code or link, we record which creator it was so they can be credited. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Tracking, photos, and deleting your account</h3><p>We do not track you across other apps or websites, and Unfog shows no ads. Unfog only opens your camera or photos when you choose to add a picture. Deleting your account removes your cloud data. It does not cancel a subscription bought through Apple or Google; cancel that in the subscription settings on your phone.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: {{CONTACT}}.</p>'],
+privacy:['Privacy policy','<p>Last updated December 2026.</p><h3>What we collect</h3><ul><li>Your email address and display name when you create an account.</li><li>Your location while a walk is running. It is turned into the trail on your map, your distance, and your blocks. Your location is only collected while a walk is running (Start walk is on), and never when no walk is on. In the phone app, tracking can continue while your screen is locked during a walk; your phone shows its normal location indicator, and tracking stops when you end the walk. Your trail, routes, and blocks are saved to your account so they sync between your devices; only you can see your routes. We also save your general area, rounded to about a kilometer, so the map and Places open near you on any device.</li><li>Your walks, saved places, character, survey answers, streaks, and badges.</li><li>If the app has an error, we receive a short crash report: the error message, app version, device and browser type, the page address, and your account ID. It contains no location data and is deleted after 30 days.</li></ul><h3>What other people can see</h3><p>Other signed-in users can see your display name, state, miles, blocks, and weekly or monthly totals on the leaderboards. They cannot see your location, routes, saved places, or email. Friends you add can see short activity posts you share, such as walks, level-ups, and streaks, and you can turn this off in the Feed page. If you join a Group fog, members of that group can see your display name and the map blocks you share with it (squares about 55 meters wide), but not your routes or times.</p><p>Posts, photos, comments, and stories you share are visible to other signed-in users, or only to your followers if you turn that on in your profile. Stories disappear after 24 hours. Photos, including your profile photo, are stored in a public file location, so anyone with a photo link can open it; location data is removed before upload. Direct messages are stored on our servers and are visible to you and the person you message. Likes, comments, and view counts on your posts are public by default and you can hide them in Settings. Story view counts are only visible to you. Followers, and who you follow, are visible to other signed-in users. We may review reported content, remove it, and restrict accounts that break the rules, and we filter some offensive language from posts, comments, messages, reviews, names, and usernames. You can delete your posts and comments any time, and block or report people and posts. The Pro AI coach sends your messages and a few summary stats to Anthropic, the company behind Claude, to write replies; your chat history is kept on your device, not on our servers. You can hide yourself from leaderboards in the Privacy and safety section.</p><p>Place reviews you post, including your display name and any photo you attach, are visible to other signed-in users. Photos you attach to saved pins stay on your phone. Feedback you send is stored so we can fix problems.</p><h3>Who we share data with</h3><p>We use Supabase to store accounts and progress, and Stripe to process Unfog Pro payments. We never see or store your card number. To show maps, suggestions, weather, and routes, the app sends approximate coordinates to OpenStreetMap services, Overpass, Nominatim, Open-Meteo, a walking-route service, and Wikimedia. To show photos of restaurants and shops, the name and street location of the place (never your own location or account) goes through our server to Foursquare, and photo lookups are saved for about a week. If you use the microphone button in the AI coach, the built-in speech recognition on your phone (run by Apple or Google) turns your voice into text, and Unfog does not receive or keep recordings. If you sign up with a referral code or link, we record which creator it was so they can be credited. If you post a snap, the photo, caption and where you took it are shown on the map to your friends (people you follow who follow you back) for 24 hours. We do not sell your data.</p><h3>Your choices</h3><p>You can use Unfog without an account. You can delete your account at any time from the Account section, which removes your cloud data, ranks, and friends. You can turn off location access in your phone settings.</p><h3>Tracking, photos, and deleting your account</h3><p>We do not track you across other apps or websites, and Unfog shows no ads. Unfog only opens your camera or photos when you choose to add a picture. Deleting your account removes your cloud data. It does not cancel a subscription bought through Apple or Google; cancel that in the subscription settings on your phone.</p><h3>Age</h3><p>Unfog is for people 13 and older.</p><h3>Contact</h3><p>Questions: {{CONTACT}}.</p>'],
 terms:['Terms of use','<p>Last updated December 2026.</p><h3>Walk safely</h3><p>Pay attention to traffic and your surroundings. Do not look at your phone while crossing streets, and never use Unfog while driving. Stay out of private property and places that are closed or unsafe.</p><h3>Fair play</h3><p>Unfog counts walking and running only. Do not fake your location, use a vehicle, or use tools to inflate your stats. We may remove cheaters from leaderboards and withhold rewards.</p><h3>Your account and content</h3><p>Choose a display name that is not offensive or misleading. We do not allow harassment, hate, sexual content, threats, or other offensive content. We review reports, and we may remove content, restrict accounts, or ban users who break these rules. You can report or block other users. Reviews and photos you post are visible to other signed-in users, must be about the place, and must not be offensive, misleading, or show other people or private information. We may remove them.</p><h3>Unfog Pro</h3><p>Unfog Pro is an optional paid subscription processed by Stripe at the price shown when you subscribe. It renews automatically each month or year until you cancel. You can cancel any time from Manage subscription in the Unfog Pro screen, and you keep Pro until the end of the period you paid for. Refunds are handled case by case. We will give notice before any price change takes effect at your next renewal.</p><h3>Prizes</h3><p>Any prizes or contests, including any prize pool for Unfog Pro members, will have their own official rules, which will be shared before they begin. Prizes may not be available where prohibited by law.</p><h3>No guarantees</h3><p>Unfog is provided as is. Location and map data can be inaccurate, and routes and suggestions may not be safe or open. You use the app at your own risk, and to the extent the law allows, we are not responsible for injuries or losses from using it.</p><h3>Changes</h3><p>We may update these terms. Continuing to use Unfog means you accept the new terms.</p><h3>Contact</h3><p>Questions: {{CONTACT}}.</p>']
 };
 const CONTACT_EMAIL='';
-function contactTxt(){return CONTACT_EMAIL?'<b>'+CONTACT_EMAIL+'</b>':'use Send feedback in the More tab'}
+function contactTxt(){const ce=(typeof CFG!=='undefined'&&CFG.contact_email)||CONTACT_EMAIL;return ce?'<b>'+String(ce).replace(/[<>&"]/g,'')+'</b>':'use Send feedback in the More tab'}
 function openLegal(k){$('#legtitle').textContent=LEGAL[k][0];$('#legbody').innerHTML=LEGAL[k][1].replace(/\{\{CONTACT\}\}/g,contactTxt())+'<p class="rkm">Link to this page: '+esc(location.origin+location.pathname+'?page='+k)+'</p>';$('#legalsheet').hidden=false}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b)openLegal(b.dataset.legal)});
 $('#legclose').onclick=()=>$('#legalsheet').hidden=true;
@@ -2070,12 +2161,12 @@ $('#pdsheet').addEventListener('click',async e=>{
   else if(b.dataset.s){rvStar=+b.dataset.s;document.querySelectorAll('#rvstars button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=rvStar))}
   else if(b.id==='rvpost')postReview(b);
   else if(b.id==='rvdel'){
-    if(!confirm('Delete your review?'))return;
+    if(!await uiConfirm('Delete your review?','Delete',1))return;
     b.disabled=true;const r=await sb.from('place_reviews').delete().eq('place_id',PD.id).eq('user_id',user.id);
     if(r.error){b.disabled=false;$('#rvmsg').textContent='Could not delete. Try again.'}else{rvStar=0;await loadReviews();plRatings()}
   }
   else if(b.dataset.rp){
-    if(!confirm('Report this review?'))return;
+    if(!await uiConfirm('Report this review?','Report',0))return;
     const row=(PD._rows||[]).find(x=>String(x.id)===b.dataset.rp);
     const r=await sb.from('reports').insert({reporter_id:user.id,target_id:b.dataset.ru,reason:('Review of '+PD.n+': '+(row&&row.body||'(photo only)')).slice(0,200)});
     b.textContent=r.error?'!':'✓';b.disabled=true;
@@ -2220,8 +2311,8 @@ $('#crbody').onclick=async e=>{
   const b=e.target.closest('button[data-cc]');if(!b)return;
   const card=b.closest('[data-cid]'),id=+card.dataset.cid,a=b.dataset.cc;
   try{
-    if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.link);b.textContent='Copied'}catch(x){prompt('Copy this link',b.dataset.link)}return}
-    if(a==='del'){if(!confirm('Delete this creator and their referral records?'))return;await rp('admin_creator_set',{cid:id,act:false,del:true})}
+    if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.link);b.textContent='Copied'}catch(x){await uiAlert('Press and hold to copy this link:\n\n'+b.dataset.link)}return}
+    if(a==='del'){if(!await uiConfirm('Delete this creator and their referral records?','Delete',1))return;await rp('admin_creator_set',{cid:id,act:false,del:true})}
     else await rp('admin_creator_set',{cid:id,act:a==='resume',del:false});
     loadCreators();
   }catch(x){$('#crmsg').textContent=x.message}
@@ -2257,11 +2348,11 @@ $('#modbody').onclick=async e=>{
   try{
     if(b.dataset.ma){
       const card=b.closest('[data-rid]'),a=b.dataset.ma;
-      if(a==='ban'&&!confirm('Ban this user? They will be hidden and unable to post or message.'))return;
-      if(a==='remove_post'&&!confirm('Remove this post?'))return;
+      if(a==='ban'&&!await uiConfirm('Ban this user? They will be hidden and unable to post or message.','Ban',1))return;
+      if(a==='remove_post'&&!await uiConfirm('Remove this post?','Remove',1))return;
       b.disabled=true;await rp('admin_report_action',{rid:+card.dataset.rid,act:a});openMod('rep');
     }else if(b.dataset.unban){b.disabled=true;await rp('admin_unban',{u:b.dataset.unban});openMod('ban')}
-    else if(b.id==='errclear'){if(confirm('Clear all crash reports?')){await rp('admin_errors_clear');openMod('err')}}
+    else if(b.id==='errclear'){if(await uiConfirm('Clear all crash reports?','Clear',1)){await rp('admin_errors_clear');openMod('err')}}
     else if(b.id==='wordadd'){const w=$('#wordin').value;try{await rp('admin_word_add',{w,always:$('#wordany').checked});openMod('words')}catch(x){$('#wordmsg').textContent=x.message}}
     else if(b.dataset.wdel){await rp('admin_word_remove',{w:b.dataset.wdel});openMod('words')}
   }catch(x){pop('Could not update');b.disabled=false}
@@ -2307,13 +2398,13 @@ function openBoard(){bdBack=false;renderBoard();$('#boardsheet').hidden=false}
 $('#boardb').onclick=openBoard;
 $('#bdopen2').onclick=()=>{$('#listsheet').hidden=true;openBoard()};
 $('#bdclose').onclick=()=>$('#boardsheet').hidden=true;
-$('#boardsheet').addEventListener('click',e=>{
+$('#boardsheet').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.bf!==undefined){bdF=b.dataset.bf;renderBoard()}
   else if(b.dataset.bs){if(b.dataset.bs==='near'&&!pos){pop('Tap 🎯 on the map first');return}bdSort=b.dataset.bs;renderBoard()}
   else if(b.dataset.bs2!==undefined){const p=S.pins[+b.dataset.bs2];if(p){toMap();map.setView([p.la,p.lo],18)}}
   else if(b.dataset.be!==undefined){bdBack=true;$('#boardsheet').hidden=true;openPinSheet(+b.dataset.be)}
-  else if(b.dataset.br!==undefined){const p=S.pins[+b.dataset.br];if(!p||!confirm('Remove '+p.n+' from your board?'))return;phSet(pid(p),null);S.pins.splice(+b.dataset.br,1);save();drawPins();renderBoard()}
+  else if(b.dataset.br!==undefined){const p=S.pins[+b.dataset.br];if(!p||!await uiConfirm('Remove '+p.n+' from your board?','Remove',1))return;phSet(pid(p),null);S.pins.splice(+b.dataset.br,1);save();drawPins();renderBoard()}
   else if(b.id==='bdfind'){tabGo('places')}
 });
 
@@ -2379,6 +2470,9 @@ $('#cat').onclick=e=>{
   if(id==='boardsheet')$('#boardb').click();
   else if(id==='goalsheet')$('#goalb').click();
   else if(id==='aisheet'){$('#'+id).hidden=false;renderAI()}
+  else if(id==='ledgersheet')openLedger();
+  else if(id==='trainsheet')openTrain();
+  else if(id==='smartsheet')openSmart();
   else if(id==='mysterysheet'){$('#'+id).hidden=false;renderMystery()}
   else if(id==='groupsheet'){$('#'+id).hidden=false;renderGroups()}
   else{renderLists();renderAcct();$('#'+id).hidden=false;if(id==='settingsheet')renderCnt()}
@@ -2585,9 +2679,9 @@ async function renderGroups(){
     +'<div class="row" style="margin-top:10px"><button data-gv="'+g.id+'">'+(S.gv===g.id?'Hide on map':'Show on map')+'</button><button class="sec" data-gd="'+g.id+'">Members</button><button class="sec" data-gl="'+g.id+'">Leave</button></div><div class="gdet"></div></div>').join(''):'<div class="acct">You are not in a group yet.</div>';
 }
 async function gJoined(g){
-  const ok=confirm('Group members will see your display name and the map blocks you share with the group (squares about 55 m wide). They will not see your routes or times. Continue?');
+  const ok=await uiConfirm('Group members will see your display name and the map blocks you share with the group (squares about 55 m wide). They will not see your routes or times. Continue?','Continue',0);
   if(!ok){await sb.rpc('leave_fog_group',{gid:g.id});renderGroups();return}
-  const all=confirm('Share the blocks you have already explored with this group?\n\nOK = share my existing map\nCancel = only share new blocks from now on');
+  const all=await uiConfirm('Share the blocks you have already explored with this group?\n\nOK = share my existing map\nCancel = only share new blocks from now on','Share my map',0,'Only new blocks');
   S.gs=S.gs||{};S.gs[g.id]=all?0:S.tc.length;save();
   postAct('group','joined the group '+g.name);
   gSetView(g.id);gPush();renderGroups();
@@ -2615,7 +2709,7 @@ $('#glist').onclick=async e=>{
     const box=b.closest('[data-g]').querySelector('.gdet'),r=await sb.rpc('fog_group_detail',{gid:b.dataset.gd});
     box.innerHTML=r.error?'':(r.data||[]).map(m=>'<div class="item"><span style="flex:1">'+esc(m.display_name)+'</span><small>'+m.cells+' blocks</small></div>').join('');
   }else if(b.dataset.gl){
-    if(!confirm('Leave this group? Blocks you shared stay on the group map.'))return;
+    if(!await uiConfirm('Leave this group? Blocks you shared stay on the group map.','Leave',1))return;
     await sb.rpc('leave_fog_group',{gid:b.dataset.gl});
     if(S.gs)delete S.gs[b.dataset.gl];if(S.gv===b.dataset.gl)gSetView(null);save();renderGroups();
   }
@@ -2654,7 +2748,7 @@ async function postClicks(e){
   if(btn.dataset.pm){
     const art=btn.closest('.spc'),id=+btn.dataset.pm,owner=art.dataset.u;
     if(owner===user.id){
-      if(!confirm('Delete this post?'))return;
+      if(!await uiConfirm('Delete this post?','Delete',1))return;
       const ph=art.querySelector('[data-ph]');
       const r=await sb.from('posts').delete().eq('id',id);
       if(!r.error){if(ph){try{await sb.storage.from('post-photos').remove([ph.dataset.ph])}catch(x){}}art.remove()}
@@ -2751,7 +2845,7 @@ let cmpStory=false,cmpPhoto=null,cmpWalk=null;
 function cmpReset(){cmpPhoto=null;cmpWalk=null;$('#comptxt').value='';$('#comppv').innerHTML='';$('#compmsg').textContent='';$('#compstory').checked=false;$('#cfile').value=''}
 function cmpOpen(story){
   cmpReset();$('#compstory').checked=!!story;$('#comptitle').textContent=story?'New story':'New post';
-  const w=S.walks&&S.walks[0];$('#compwalk').hidden=!(w&&w.mi>=0.05);
+  const w=S.walks&&S.walks.find(x=>!x.man);$('#compwalk').hidden=!(w&&w.mi>=0.05);
   $('#compsheet').hidden=false;
 }
 $('#comppick').onclick=()=>$('#cfile').click();
@@ -2772,7 +2866,7 @@ $('#cfile').onchange=async()=>{
   catch(e){$('#compmsg').textContent='Could not read that photo.'}
 };
 $('#compwalk').onclick=()=>{
-  const w=S.walks&&S.walks[0];if(!w)return;
+  const w=S.walks&&S.walks.find(x=>!x.man);if(!w)return;
   cmpWalk={mi:Math.round(w.mi*100)/100,nw:w.nw||0};
   $('#compwalk').textContent='🚶 '+cmpWalk.mi.toFixed(2)+' mi added ✓';
 };
@@ -2977,8 +3071,50 @@ function renderAI(){
     aiSel='girl';return;
   }
   const h=aiHist();
-  el.innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin:0"><b style="font-size:18px">'+esc(S.ai.n)+'</b><span><button class="sbtn alt" id="aiset" style="min-height:36px">Edit</button> <button class="sbtn alt" id="aiclr" style="min-height:36px">Clear</button></span></div><div class="chat" id="aimsgs">'+h.map(m=>'<div class="bub '+(m.role==='user'?'mine':'them')+'">'+esc(m.content)+'</div>').join('')+'</div><p class="rkm" style="text-align:center">'+esc(S.ai.n)+' is an AI, not a doctor. For medical concerns, talk to a professional.</p><div class="cform"><input class="soc" id="aiin" maxlength="1000" placeholder="Message '+esc(S.ai.n)+'" autocomplete="off"><button class="sbtn" id="aisend">Send</button></div>';
+  el.innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin:0"><b style="font-size:18px">'+esc(S.ai.n)+'</b><span><button class="sbtn alt" id="aivoice" style="min-height:36px">🔊 Voice</button> <button class="sbtn alt" id="aiset" style="min-height:36px">Edit</button> <button class="sbtn alt" id="aiclr" style="min-height:36px">Clear</button></span></div><div id="aivp" hidden></div><div class="chat" id="aimsgs">'+h.map(m=>'<div class="bub '+(m.role==='user'?'mine':'them')+'">'+esc(m.content)+'</div>').join('')+'</div><p class="rkm" style="text-align:center">'+esc(S.ai.n)+' is an AI, not a doctor. For medical concerns, talk to a professional.</p><div class="cform"><button class="sbtn alt" id="aimic" aria-label="Speak to your coach" hidden>🎤</button><input class="soc" id="aiin" maxlength="1000" placeholder="Message '+esc(S.ai.n)+'" autocomplete="off"><button class="sbtn" id="aisend">Send</button></div>';
   setTimeout(()=>{$('#aisheet').scrollTop=1e6},50);
+  const mb=$('#aimic');if(mb)mb.hidden=!(window.SpeechRecognition||window.webkitSpeechRecognition);
+}
+const FEM=/samantha|karen|moira|tessa|fiona|victoria|allison|ava\b|susan|zoe|serena|kate\b|nicky|joelle|veena|catherine|amelie|sara\b|zira|aria|jenny|hazel|libby|sonia|natasha|emma|ivy|salli|joanna|kendra|kimberly|female|woman/i;
+const MAL=/daniel|alex\b|aaron|oliver|arthur|rishi|gordon|\blee\b|evan|nathan|reed|david|mark\b|guy\b|ryan|george|james|brian|matthew|justin|joey|eddy|male\b|\bman\b/i;
+const NOVV=/bells|boing|bubbles|cellos|good news|bad news|organ|jester|wobble|zarvox|trinoids|whisper|superstar|hysterical|deranged|pipe|albert|princess|junior|kathy|ralph|bahh|fred\b|grandma|grandpa|rocko|shelley|flo\b|sandy|reed/i;
+let VOICES=[];
+function loadVoices(){try{VOICES=(speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang)&&!NOVV.test(v.name))}catch(e){VOICES=[]}}
+try{if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}}catch(e){}
+function vGender(v){return FEM.test(v.name)?'w':MAL.test(v.name)?'m':''}
+function vName(v){return v.name.replace(/\s*\(.*?\)\s*/g,' ').trim()+(/\(Enhanced\)|\(Premium\)/i.test(v.name)?' ★':'')+(/en-(GB|AU|IN|IE|ZA)/i.test(v.lang)?' ('+v.lang.slice(3).toUpperCase()+')':'')}
+function pickVoice(){
+  const a=S.ai||{};let v=VOICES.find(x=>x.name===a.v);if(v)return v;
+  const w=a.g==='boy'?'m':'w';
+  return VOICES.find(x=>vGender(x)===w&&/en-US/i.test(x.lang))||VOICES.find(x=>vGender(x)===w)||VOICES.find(x=>/en-US/i.test(x.lang))||VOICES[0]||null;
+}
+function aiSpeak(t){
+  try{
+    if(!('speechSynthesis' in window)||!t)return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(t).slice(0,600)),v=pickVoice();
+    if(v){u.voice=v;u.lang=v.lang}
+    u.rate=(S.ai&&S.ai.r)||1;speechSynthesis.speak(u);
+  }catch(e){}
+}
+function aiVoicePanel(){
+  const P=$('#aivp');if(!P)return;
+  if(!('speechSynthesis' in window)){P.innerHTML='<p class="rkm">Your phone does not support spoken voices in this browser.</p>';return}
+  loadVoices();const a=S.ai||{},cur=pickVoice(),cn=cur?cur.name:'';
+  const grp=(t,k)=>{const l=VOICES.filter(v=>vGender(v)===k);return l.length?'<optgroup label="'+t+'">'+l.map(v=>'<option value="'+esc(v.name)+'"'+(v.name===cn?' selected':'')+'>'+esc(vName(v))+'</option>').join('')+'</optgroup>':''};
+  const sel=VOICES.length?'<select id="aivsel">'+grp('Women','w')+grp('Men','m')+grp('Other voices','')+'</select>':'<p class="rkm">No voices found yet. Open your phone\'s Settings, Accessibility, Spoken Content, Voices to download some, then come back.</p>';
+  P.innerHTML='<b>Voice coach</b><div class="seg2" id="aispk"><button data-sp="1" class="'+(a.sp?'on':'')+'">Speak replies</button><button data-sp="0" class="'+(a.sp?'':'on')+'">Text only</button></div>'+sel+'<div class="seg2" id="airate"><button data-r="0.9" class="'+((a.r||1)<1?'on':'')+'">Slow</button><button data-r="1" class="'+((a.r||1)==1?'on':'')+'">Normal</button><button data-r="1.15" class="'+((a.r||1)>1?'on':'')+'">Fast</button></div><div class="row"><button class="sbtn" id="aitest">▶ Hear this voice</button><button class="sbtn alt" id="aistop">Stop</button></div><p class="rkm">These are the voices built into your phone. Download ★ Enhanced voices in iPhone Settings, Accessibility, Spoken Content, for the most natural sound.</p>';
+}
+let aiRec=null;
+function aiMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  if(aiRec){try{aiRec.stop()}catch(e){}return}
+  try{speechSynthesis.cancel()}catch(e){}
+  const b=$('#aimic'),r=new SR();aiRec=r;r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;
+  b.classList.add('on');
+  r.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]&&e.results[0][0].transcript;if(t){$('#aiin').value=t;aiSend()}};
+  r.onend=r.onerror=()=>{aiRec=null;const m=$('#aimic');if(m)m.classList.remove('on')};
+  try{r.start()}catch(e){aiRec=null;b.classList.remove('on')}
 }
 function aiStats(){try{return{mi:S.mi,wk:wgain().mi,streak:streak(),lvl:lvl(),today:todayMi()}}catch(e){return{}}}
 async function aiSend(){
@@ -2995,11 +3131,11 @@ async function aiSend(){
     }else out=r.data&&r.data.reply;
   }catch(e){err='Could not reach '+S.ai.n+' right now.'}
   const typ=$('#aityp');
-  if(out){h.push({role:'assistant',content:out});aiSave(h);if(typ){typ.removeAttribute('id');typ.textContent=out}}
+  if(out){h.push({role:'assistant',content:out});aiSave(h);if(typ){typ.removeAttribute('id');typ.textContent=out}if(S.ai&&S.ai.sp)aiSpeak(out)}
   else if(typ){typ.className='bub sys';typ.textContent=err||'Something went wrong.'}
   aiBusy=false;$('#aisheet').scrollTop=1e6;
 }
-$('#aibody').onclick=e=>{
+$('#aibody').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.closest('#aig')){aiSel=b.dataset.g;document.querySelectorAll('#aig button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(b.id==='aigo'){
@@ -3009,10 +3145,164 @@ $('#aibody').onclick=e=>{
     aiSave([{role:'assistant',content:'Hey '+u+'! I\'m '+n+'. I\'m here for your walks, your goals, your food questions, or just to talk. What\'s on your mind?'}]);renderAI();
   }
   else if(b.id==='aisend')aiSend();
+  else if(b.id==='aimic')aiMic();
+  else if(b.id==='aivoice'){const P=$('#aivp');P.hidden=!P.hidden;if(!P.hidden)aiVoicePanel()}
+  else if(b.closest('#aispk')){S.ai.sp=b.dataset.sp==='1'?1:0;save();aiVoicePanel();if(S.ai.sp)aiSpeak('Voice replies are on.')}
+  else if(b.closest('#airate')){S.ai.r=+b.dataset.r;save();aiVoicePanel()}
+  else if(b.id==='aitest')aiSpeak('Hey '+S.ai.u+'! I am '+S.ai.n+'. Ready for a walk?')
+  else if(b.id==='aistop'){try{speechSynthesis.cancel()}catch(e){}}
   else if(b.id==='aiset'){const keep=S.ai;S.ai=null;renderAI();if(keep){$('#ainame').value=keep.n;$('#aiuser').value=keep.u;aiSel=keep.g;document.querySelectorAll('#aig button').forEach(x=>x.classList.toggle('on',x.dataset.g===keep.g))}}
-  else if(b.id==='aiclr'){if(confirm('Clear this chat?')){aiSave([]);renderAI()}}
+  else if(b.id==='aiclr'){if(await uiConfirm('Clear this chat?','Clear',1)){aiSave([]);renderAI()}}
 };
+$('#aibody').onchange=e=>{if(e.target.id==='aivsel'){S.ai.v=e.target.value;save();aiSpeak('Hey '+S.ai.u+'! I am '+S.ai.n+'.')}};
 $('#aibody').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='aiin')aiSend()};
+
+/* ---------- Friend snaps ---------- */
+let SNAPS=[],snapLayer=null,snapPhoto=null,SNV=[],snvI=0;
+const snapUrl=p=>pubUrl(p);
+function snapLeft(t){const m=Math.max(0,Math.round((new Date(t).getTime()+864e5-Date.now())/6e4));return m>=60?Math.floor(m/60)+'h left':m+'m left'}
+async function loadSnaps(){
+  if(!sb||!user)return;
+  try{
+    const d=await rp('friend_snaps');SNAPS=Array.isArray(d)?d:[];drawSnaps();
+  }catch(e){}
+}
+async function snapCleanup(){
+  if(!sb||!user)return;
+  try{const r=await sb.rpc('snap_cleanup');if(!r.error&&r.data&&r.data.length)await sb.storage.from('post-photos').remove(r.data)}catch(e){}
+}
+function drawSnaps(){
+  if(typeof map==='undefined'||!map)return;
+  if(!snapLayer)snapLayer=L.layerGroup().addTo(map);
+  snapLayer.clearLayers();
+  const g={};SNAPS.forEach(s=>{const k=s.lat.toFixed(4)+','+s.lon.toFixed(4);(g[k]=g[k]||[]).push(s)});
+  Object.values(g).forEach(list=>{
+    const s=list[0],mine=list.some(x=>x.mine);
+    const ic=L.divIcon({className:'',html:'<div class="snapi'+(mine?' mine':'')+'"><img alt="" src="'+esc(snapUrl(s.photo_path))+'">'+(list.length>1?'<b>'+list.length+'</b>':'')+'</div>',iconSize:[48,48],iconAnchor:[24,24]});
+    L.marker([s.lat,s.lon],{icon:ic,zIndexOffset:500}).on('click',()=>openSnap(list,0)).addTo(snapLayer);
+  });
+}
+function openSnap(list,i){SNV=list;snvI=i;showSnap();$('#snapview').hidden=false}
+function showSnap(){
+  const s=SNV[snvI];if(!s)return;
+  $('#snvname').textContent=s.mine?'Your snap':s.display_name;
+  const im=new Image();im.alt='Snap by '+s.display_name;im.src=snapUrl(s.photo_path);$('#snvimg').innerHTML='';$('#snvimg').appendChild(im);
+  $('#snvcap').textContent=s.caption||'';
+  $('#snvmeta').textContent=(s.place?'📍 '+s.place+' · ':'')+timeAgo(s.created_at)+' ago · '+snapLeft(s.created_at)+(SNV.length>1?' · '+(snvI+1)+' of '+SNV.length:'');
+  $('#snvprev').hidden=$('#snvnext').hidden=SNV.length<2;
+  $('#snvact').textContent=s.mine?'Delete my snap':'Report this snap';
+}
+$('#snvprev').onclick=()=>{snvI=(snvI-1+SNV.length)%SNV.length;showSnap()};
+$('#snvnext').onclick=()=>{snvI=(snvI+1)%SNV.length;showSnap()};
+$('#snvact').onclick=async()=>{
+  const s=SNV[snvI];if(!s)return;
+  if(s.mine){
+    if(!await uiConfirm('Delete this snap?','Delete',1))return;
+    try{const r=await sb.rpc('delete_snap',{sid:s.id});if(r.data){try{await sb.storage.from('post-photos').remove([r.data])}catch(e){}}}catch(e){}
+    $('#snapview').hidden=true;pop('Snap deleted');loadSnaps();
+  }else{
+    if(!await uiConfirm('Report this snap to the Unfog team?','Report',0))return;
+    try{await sb.from('reports').insert({reporter_id:user.id,target_id:s.user_id,reason:'Other'});pop('Thanks, we will take a look')}catch(e){}
+  }
+};
+$('#snapb').onclick=async()=>{
+  if(!sb||!user){openAuth('up');return}
+  if(!pos){await uiAlert('Turn on your location first (tap the 🎯 button on the map) so Unfog can pin your snap where you are.');return}
+  snapPhoto=null;$('#snpv').innerHTML='';$('#snapcap').value='';$('#snapmsg').textContent='';$('#snappost').disabled=true;
+  const near=snapPlaceName();$('#snapwhere').textContent=near?'📍 You are at '+near:'📍 Pinned where you are right now';
+  $('#snapsheet').hidden=false;
+};
+function snapPlaceName(){
+  try{if(!pos||!PL||!PL.length)return '';let best=null,bd=80;PL.forEach(p=>{if(p.la==null)return;const d=hav(pos,[p.la,p.lo]);if(d<bd){bd=d;best=p}});return best?best.n:''}catch(e){return ''}
+}
+$('#snapcam').onclick=()=>$('#snapfile').click();
+$('#snaplib').onclick=()=>$('#snapfile2').click();
+async function snapPicked(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  try{snapPhoto=await shrinkTo(f,1080,.8);$('#snpv').innerHTML='<img alt="Snap preview" src="'+URL.createObjectURL(snapPhoto)+'">';$('#snappost').disabled=false;$('#snapmsg').textContent=''}
+  catch(e){$('#snapmsg').textContent='Could not read that photo.'}
+}
+$('#snapfile').onchange=()=>snapPicked($('#snapfile'));
+$('#snapfile2').onchange=()=>snapPicked($('#snapfile2'));
+$('#snappost').onclick=async()=>{
+  if(!snapPhoto||!pos)return;
+  const m=$('#snapmsg'),b=$('#snappost');b.disabled=true;m.textContent='Posting…';
+  try{
+    const rnd=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);
+    const path=user.id+'/snap-'+rnd+'.jpg';
+    const u=await sb.storage.from('post-photos').upload(path,snapPhoto,{contentType:'image/jpeg'});
+    if(u.error)throw new Error('Photo upload failed');
+    const r=await sb.rpc('post_snap',{p:path,cap:$('#snapcap').value,la:pos[0],lo:pos[1],pl:snapPlaceName()});
+    if(r.error){try{await sb.storage.from('post-photos').remove([path])}catch(e){}throw new Error(/Too many|language/.test(r.error.message)?r.error.message:'Could not post. Try again.')}
+    $('#snapsheet').hidden=true;snapPhoto=null;pop('Snap posted for 24 hours');loadSnaps();
+  }catch(e){m.textContent=e.message;b.disabled=false}
+};
+setInterval(()=>{if(!document.hidden&&user)loadSnaps()},180000);
+
+/* ---------- Pop-ups ---------- */
+function uiModal(msg,btns){
+  return new Promise(res=>{
+    const d=document.createElement('div');d.className='uim';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+    const c=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div');r.className='row';
+    p.textContent=msg;c.appendChild(p);c.appendChild(r);d.appendChild(c);
+    const done=v=>{d.remove();document.removeEventListener('keydown',kd,true);res(v)};
+    const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}};
+    btns.forEach(b=>{const x=document.createElement('button');x.className='btn'+(b.alt?' alt':'')+(b.danger?' danger':'');x.textContent=b.t;x.onclick=()=>done(b.v);r.appendChild(x)});
+    d.onclick=e=>{if(e.target===d&&btns.length>1)done(false)};
+    document.addEventListener('keydown',kd,true);document.body.appendChild(d);
+    const f=r.lastChild;if(f)f.focus();
+  });
+}
+function uiConfirm(msg,ok,danger,cancel){return uiModal(String(msg),[{t:cancel||'Cancel',v:false,alt:1},{t:ok||'OK',v:true,danger:!!danger}])}
+function uiAlert(msg){return uiModal(String(msg),[{t:'OK',v:true}])}
+
+/* ---------- Add to Home Screen ---------- */
+let instEv=null;
+const isStandalone=()=>{try{return window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+(function(){
+  try{
+    const ic=(document.querySelector('link[rel="apple-touch-icon"]')||{}).href;
+    if(ic){const m={name:'Unfog',short_name:'Unfog',start_url:location.pathname,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',background_color:'#ffffff',theme_color:'#ffffff',icons:[{src:ic,sizes:'1024x1024',type:'image/png',purpose:'any'}]};
+      if(location.protocol.startsWith('http')){const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}}
+  }catch(e){}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+  window.addEventListener('appinstalled',()=>{instEv=null;const t=$('#insttile');if(t)t.hidden=true});
+  const t=$('#insttile');if(t&&isStandalone())t.hidden=true;
+})();
+function openInstall(){
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const B=$('#instbody');$('#instgo').hidden=!instEv;
+  if(isStandalone()){B.innerHTML='<div class="acct">Unfog is already on your Home Screen. 🎉</div>'}
+  else if(ios){B.innerHTML='<ol class="legal"><li>Open this page in <b>Safari</b> (it will not work from inside another app).</li><li>Tap the <b>Share</b> button, the square with an arrow at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Unfog now shows up with the other apps on your phone.</li></ol>'}
+  else{B.innerHTML=(instEv?'<p class="rkm">Tap the button below to install.</p>':'<ol class="legal"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮ menu</b> at the top right.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>')}
+  $('#instsheet').hidden=false;
+}
+$('#instb').onclick=openInstall;
+$('#instgo').onclick=async()=>{if(!instEv)return;try{instEv.prompt();await instEv.userChoice}catch(e){}instEv=null;$('#instsheet').hidden=true};
+
+/* ---------- Pull to refresh ---------- */
+(function(){
+  const MAP={feedsheet:()=>renderHome(),rksheet:()=>renderRanks(),placessheet:()=>loadPlaces(true)};
+  const ind=document.createElement('div');ind.id='ptr';
+  ind.style.cssText='position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:5000;text-align:center;font-size:13px;color:var(--mut);padding:10px;transform:translateY(-70px);transition:transform .18s;pointer-events:none';
+  document.body.appendChild(ind);
+  let sh=null,y0=0,dy=0;
+  const hide=()=>{ind.style.transform='translateY(-70px)'};
+  document.addEventListener('touchstart',e=>{
+    const s=e.target.closest&&e.target.closest('.sheet');
+    sh=s&&MAP[s.id]&&!s.hidden&&s.scrollTop<=0&&e.touches.length===1?s:null;y0=e.touches[0].clientY;dy=0;
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!sh)return;dy=e.touches[0].clientY-y0;
+    if(sh.scrollTop>0||dy<=8){if(dy<=8)hide();return}
+    ind.textContent=dy>90?'Release to refresh':'Pull down to refresh';
+    ind.style.transform='translateY('+Math.min(dy/2.5,44)+'px)';
+  },{passive:true});
+  document.addEventListener('touchend',()=>{
+    if(sh&&dy>90){ind.textContent='Refreshing…';ind.style.transform='translateY(24px)';try{MAP[sh.id]()}catch(e){}setTimeout(hide,900)}else hide();
+    sh=null;dy=0;
+  },{passive:true});
+})();
 
 /* ---------- Background warning ---------- */
 let bgAt=0;
@@ -3055,5 +3345,283 @@ function startIntro(){
 })();
 try{if(S.lok&&!pos&&!(new URLSearchParams(location.search).get('page')))setTimeout(()=>locateMe(true),1200);else if(!S.home&&!S.lok&&S.tut)setTimeout(()=>{if(!pos)stat('Tap 🎯 to jump to your area')},2500)}catch(e){}
 try{const pq=new URLSearchParams(location.search).get('page');if(pq&&LEGAL[pq]){$('#legalsheet').style.zIndex=5000;openLegal(pq)}}catch(e){}
+
+/* ================= Batch 15: Mile Ledger, training plans, editable history, smart walking ================= */
+const DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function realWalks(){return (S.walks||[]).filter(w=>w&&w.t)}
+function milesByDay(){
+  const m={};
+  realWalks().forEach(w=>{const k=ymd(new Date(w.t));m[k]=(m[k]||0)+(+w.mi||0)});
+  const t=today();if(todayMi()>(m[t]||0))m[t]=todayMi();
+  return m;
+}
+function firstDay(){
+  const a=[];realWalks().forEach(w=>a.push(ymd(new Date(w.t))));(S.days||[]).forEach(d=>a.push(d));
+  a.sort();return a[0]||today();
+}
+/* ---- Mile Ledger (calendar) ---- */
+let ledM=null;
+function renderLedger(){
+  const el=$('#ledbody');if(!el)return;
+  const now=new Date();if(!ledM)ledM=new Date(now.getFullYear(),now.getMonth(),1);
+  const y=ledM.getFullYear(),mo=ledM.getMonth(),first=new Date(y,mo,1),n=new Date(y,mo+1,0).getDate(),lead=first.getDay();
+  const mb=milesByDay(),fd=firstDay(),td=today(),act=new Set(S.days||[]);
+  let tot=0,days=0,best=0,miss=0;
+  let h='<div class="ledhd"><button class="ch" id="ledprev" aria-label="Previous month">‹</button><b>'+MONS[mo]+' '+y+'</b><button class="ch" id="lednext" aria-label="Next month">›</button></div>';
+  h+='<div class="ledg">'+DOWS.map(d=>'<i class="dw">'+d[0]+'</i>').join('');
+  for(let i=0;i<lead;i++)h+='<i></i>';
+  for(let d=1;d<=n;d++){
+    const k=ymd(new Date(y,mo,d)),mi=mb[k]||0,did=mi>0.005||act.has(k);
+    let cls='fut',txt='';
+    if(k>td){cls='fut'}
+    else if(did){cls='g';txt=mi>0.005?(mi<10?mi.toFixed(1):Math.round(mi)):'✓';tot+=mi;days++;if(mi>best)best=mi}
+    else if(k===td){cls='tdy'}
+    else if(k>=fd){cls='r';txt='0';miss++}
+    else{cls='fut'}
+    h+='<button class="ld '+cls+(k===td?' now':'')+'" data-k="'+k+'"><span>'+d+'</span><b>'+txt+'</b></button>';
+  }
+  h+='</div>';
+  h+='<div class="ledkey"><span><i class="g"></i> Walked</span><span><i class="r"></i> No walk</span></div>';
+  h+=[['Miles this month',tot.toFixed(1)+' mi'],['Active days',days+' of '+(ymd(new Date(y,mo,n))<td?n:Math.min(n,+td.slice(8)))],['Best day',best?best.toFixed(1)+' mi':'–'],['Current streak',streak()+(streak()===1?' day':' days')]].map(x=>'<div class="item"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+  if(!PRO)h+='<div class="acct">Go back through every past month with <button class="lnk" data-upsell="1">Unfog Pro</button>.</div>';
+  el.innerHTML=h;
+}
+$('#ledbody').onclick=async e=>{
+  const p=e.target.closest('#ledprev'),nx=e.target.closest('#lednext'),d=e.target.closest('.ld');
+  if(p){
+    if(!PRO){const now=new Date();if(ledM.getFullYear()===now.getFullYear()&&ledM.getMonth()===now.getMonth()){openPro('Pro lets you browse every past month of your Mile Ledger.');return}}
+    ledM=new Date(ledM.getFullYear(),ledM.getMonth()-1,1);renderLedger();
+  }else if(nx){
+    const now=new Date();if(ledM.getFullYear()===now.getFullYear()&&ledM.getMonth()===now.getMonth())return;
+    ledM=new Date(ledM.getFullYear(),ledM.getMonth()+1,1);renderLedger();
+  }else if(d){
+    const k=d.dataset.k;if(k>today())return;
+    const ws=realWalks().filter(w=>ymd(new Date(w.t))===k),mi=(milesByDay()[k]||0);
+    const msg=k+': '+(mi>0.005?mi.toFixed(2)+' mi':'no miles')+(ws.length?'\n'+ws.map(w=>(w.ty||'Walk')+' '+(+w.mi).toFixed(2)+' mi, '+Math.round(w.mn||0)+' min').join('\n'):'');
+    const r=await uiModal(msg,PRO?[{t:'Add indoor walk',v:'add'},{t:'Close',v:false,alt:1}]:[{t:'Close',v:false}]);
+    if(r==='add')openWedit(null,k);
+  }
+};
+/* ---- Editable history ---- */
+function wlistHTML(){
+  const W=S.walks||[];
+  if(!W.length)return '<p style="color:var(--mut);margin-top:8px">No walks yet.</p>';
+  return W.map(w=>`<div class="item"><span><b>${w.d}</b>${w.man?' <em class="tag">'+esc(w.ty||'Indoor')+'</em>':''}${w.ed?' <em class="tag">edited</em>':''}<small>${(+w.mi).toFixed(2)} mi, ${Math.round(w.mn||0)} min${w.man?'':', '+(w.nw||0)+' new blocks'}</small></span>${w.t?'<button class="ch" data-we="'+w.t+'" aria-label="Edit walk">Edit</button>':''}</div>`).join('');
+}
+let weT=null;
+function openWedit(t,dayKey){
+  if(!PRO){openPro('Adding and editing your walk history is a Pro feature.');return}
+  weT=t;const w=t?(S.walks||[]).find(x=>x.t===t):null;
+  $('#wetitle').textContent=w?'Edit walk':'Add indoor walk';
+  const dk=w?ymd(new Date(w.t)):(dayKey||today());
+  $('#wedate').value=dk;$('#wedate').max=today();
+  $('#wemi').value=w?(+w.mi).toFixed(2):'';$('#wemn').value=w?Math.round(w.mn||0):'';
+  $('#wety').value=w&&w.man?(w.ty||'Treadmill'):(w?'Outdoor':'Treadmill');
+  $('#wedel').hidden=!w;$('#wesheet').hidden=false;
+}
+$('#wadd').onclick=()=>openWedit(null);
+$('#wlist').onclick=e=>{const b=e.target.closest('[data-we]');if(b)openWedit(+b.dataset.we)};
+document.querySelector('[data-close="wesheet"]').onclick=()=>{$('#wesheet').hidden=true};
+function afterWalksChange(){S.walks.sort((a,b)=>(b.t||0)-(a.t||0));S.walks=S.walks.slice(0,PRO?500:30);save();renderLists();renderLedger();renderPlan()}
+$('#wesave').onclick=()=>{
+  const mi=parseFloat($('#wemi').value),mn=parseFloat($('#wemn').value)||0,dk=$('#wedate').value,ty=$('#wety').value;
+  if(!(mi>0&&mi<=100)){pop('Enter miles between 0.1 and 100');return}
+  if(!dk||dk>today()){pop('Pick a date that is not in the future');return}
+  if(mn<0||mn>1440){pop('Enter minutes between 0 and 1440');return}
+  const p=dk.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2],12,0,0,Date.now()%1000);
+  if(weT){
+    const w=S.walks.find(x=>x.t===weT);if(!w)return;
+    w.mi=mi;w.mn=mn;if(ymd(new Date(w.t))!==dk){w.t=dt.getTime();w.d=dt.toLocaleDateString()}w.ed=1;if(w.man)w.ty=ty;
+  }else{
+    S.walks.unshift({d:dt.toLocaleDateString(),mi:mi,mn:mn,nw:0,fs:0,t:dt.getTime(),man:1,ty:ty});
+  }
+  $('#wesheet').hidden=true;afterWalksChange();pop(weT?'Walk updated':'Indoor walk added');
+};
+$('#wedel').onclick=async()=>{
+  if(!await uiConfirm('Delete this walk from your history?','Delete',1))return;
+  const w=S.walks.find(x=>x.t===weT);if(!w)return;
+  S.wdel=(S.wdel||[]).concat(w.t).slice(-300);
+  S.walks=S.walks.filter(x=>x.t!==weT);$('#wesheet').hidden=true;afterWalksChange();pop('Walk deleted');
+};
+/* ---- Training plans ---- */
+const TPGOALS={
+ '5k':{n:'5K',d:'Build up to 3.1 miles',wk:[6,8,10],peak:20,lp:6,race:3.1},
+ '10k':{n:'10K',d:'Build up to 6.2 miles',wk:[8,10,12],peak:28,lp:9,race:6.2},
+ 'half':{n:'Half marathon',d:'13.1 miles',wk:[10,12,14],peak:35,lp:12,race:13.1},
+ 'full':{n:'Marathon',d:'26.2 miles',wk:[14,16,18],peak:45,lp:20,race:26.2},
+ 'track':{n:'Track',d:'Speed for 400 m to the mile',wk:[6,8,10],peak:22,lp:5,race:1},
+ 'fit':{n:'Fitness walking',d:'Steady, healthy habit',wk:[4,8,12],peak:14,lp:4,race:0}
+};
+const TRK=['6 x 400 m fast, easy 90 s between','4 x 800 m hard, easy 2 min between','8 x 200 m quick, easy 60 s between','3 x 1200 m steady-hard, easy 2 min between','5 x 600 m at goal pace, easy 90 s between'];
+const RDQ=['Tempo: 10 min easy, then steady-hard effort, 10 min easy','Hills: 6 x 1 min uphill hard, easy back down','Strides: easy miles plus 6 x 20 s fast','Fartlek: alternate 2 min quick and 2 min easy'];
+const SLOTS={3:[[2,'e'],[4,'q'],[0,'l']],4:[[2,'e'],[3,'q'],[5,'e'],[0,'l']],5:[[1,'e'],[2,'q'],[4,'e'],[5,'e'],[0,'l']],6:[[1,'e'],[2,'q'],[3,'e'],[4,'e'],[5,'e'],[0,'l']]};
+function r1(x){return Math.round(x*10)/10}
+function genPlan(g,W,days,base){
+  const G=TPGOALS[g],T=g==='full'?3:g==='half'?2:1,B=Math.max(1,W-T);
+  const start=Math.max(base,G.peak*0.55);let peak=Math.max(G.peak,start*1.15);
+  const out=[];
+  for(let i=0;i<W;i++){
+    let wm,ph;
+    if(i<B){wm=start+(peak-start)*(B>1?i/(B-1):1);ph='Build';if((i+1)%4===0&&i<B-1){wm*=0.75;ph='Cutback'}else if(i>=B-1)ph='Peak'}
+    else{const tp=T===3?[.75,.55,.35]:T===2?[.7,.4]:[.5];wm=peak*tp[i-B];ph=(i===W-1)?'Race week':'Taper'}
+    wm=Math.round(wm*2)/2;
+    const sl=SLOTS[days],nq=sl.filter(s=>s[1]==='q').length,ne=sl.filter(s=>s[1]==='e').length;
+    const lg=Math.min(G.lp,Math.max(1,wm*(days===3?0.4:0.3))),q=Math.max(1,wm*(days===3?0.3:0.2)),ev=Math.max(1,(wm-lg-q*nq)/Math.max(1,ne));
+    const wk=[];for(let d=0;d<7;d++)wk.push({k:'rest',mi:0,t:'Rest or an easy stretch'});
+    let qi=0;
+    sl.forEach(s=>{
+      const d=(s[0]+6)%7;
+      if(s[1]==='e')wk[d]={k:'easy',mi:r1(ev),t:'Easy pace, you can talk'};
+      else if(s[1]==='q'){
+        const txt=g==='track'?'Speed: '+TRK[(i+qi)%TRK.length]+'. Warm up and cool down 1 mi':g==='fit'?'Brisk walk, push the pace for short bursts':RDQ[(i+qi)%RDQ.length];
+        wk[d]={k:'quality',mi:r1(q),t:txt};qi++;
+      }else{
+        const last=i===W-1&&G.race;
+        wk[d]=last?{k:'race',mi:G.race,t:g==='track'?'Time trial: run the mile at your best effort':'Race day. Go enjoy it'}:{k:'long',mi:r1(lg),t:'Long and relaxed, steady effort'};
+      }
+    });
+    out.push({ph:ph,days:wk,tot:r1(wk.reduce((a,x)=>a+x.mi,0))});
+  }
+  return out;
+}
+function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function avgWeekMi(){
+  const t=Date.now()-28*864e5;let s=0;realWalks().forEach(w=>{if(w.t>=t)s+=+w.mi||0});return r1(s/4);
+}
+let tpSel={g:'5k',w:8,d:4,b:0},tpWeek=null;
+function renderPlan(){
+  const el=$('#trainbody');if(!el)return;
+  if(!PRO){el.innerHTML='<div class="acct">🏃 A custom plan for your goal: 5K, 10K, half marathon, marathon, track or fitness walking. Built around your own weekly miles. <button class="lnk" data-upsell="1">Unlock with Pro</button></div>';return}
+  const P=S.plan;
+  if(!P){
+    if(!tpSel.b)tpSel.b=Math.max(3,Math.round(avgWeekMi()));
+    const G=TPGOALS[tpSel.g];
+    if(G.wk.indexOf(tpSel.w)<0)tpSel.w=G.wk[1];
+    let h='<h3>Pick your goal</h3><div class="tgl">'+Object.keys(TPGOALS).map(k=>'<button class="ch'+(tpSel.g===k?' on':'')+'" data-g="'+k+'"><b>'+TPGOALS[k].n+'</b><small>'+TPGOALS[k].d+'</small></button>').join('')+'</div>';
+    h+='<h3>How many weeks</h3><div class="seg" id="tpw">'+G.wk.map(x=>'<button data-w="'+x+'" class="'+(tpSel.w===x?'on':'')+'">'+x+'</button>').join('')+'</div>';
+    h+='<h3>Days per week</h3><div class="seg" id="tpd">'+[3,4,5,6].map(x=>'<button data-d="'+x+'" class="'+(tpSel.d===x?'on':'')+'">'+x+'</button>').join('')+'</div>';
+    h+='<h3>Your weekly miles right now</h3><input id="tpb" type="number" inputmode="decimal" min="1" max="100" step="0.5" value="'+tpSel.b+'"><p class="rkm">We filled in your last 4 weeks. Change it if that is off.</p>';
+    h+='<button class="btn" id="tpgo">Build my plan</button><p class="rkm">General fitness guidance, not medical advice. Slow down or rest if something hurts.</p>';
+    el.innerHTML=h;return;
+  }
+  const plan=genPlan(P.g,P.w,P.d,P.b),mon0=new Date(P.s+'T12:00:00'),now=new Date(),wi0=Math.floor((mondayOf(now)-mondayOf(mon0))/(7*864e5));
+  if(tpWeek===null)tpWeek=Math.max(0,Math.min(P.w-1,wi0));
+  const wi=tpWeek,wk=plan[wi],mb=milesByDay(),td=today();
+  let h='<div class="acct"><b>'+TPGOALS[P.g].n+' plan</b> · Week '+(wi0<0?'starts soon':Math.min(P.w,wi0+1)+' of '+P.w)+(wi0>=P.w?' · finished':'')+'</div>';
+  h+='<div class="ledhd"><button class="ch" id="tpprev" aria-label="Previous week">‹</button><b>Week '+(wi+1)+' · '+wk.ph+'</b><button class="ch" id="tpnext" aria-label="Next week">›</button></div>';
+  let done=0;
+  h+=wk.days.map((x,d)=>{
+    const dt=new Date(mondayOf(mon0));dt.setDate(dt.getDate()+wi*7+d);const k=ymd(dt),mi=mb[k]||0;
+    const ok=x.mi>0&&k<=td&&mi>=x.mi*0.8;if(ok)done+=x.mi;
+    const st=x.k==='rest'?'':ok?'✅':(k<td?'⭕':'');
+    return '<div class="tpr'+(k===td?' now':'')+(x.k==='rest'?' rest':'')+'"><div class="tpd"><b>'+DOWS[dt.getDay()]+'</b><small>'+(dt.getMonth()+1)+'/'+dt.getDate()+'</small></div><div class="tpt"><b>'+(x.k==='rest'?'Rest':x.mi.toFixed(1)+' mi · '+({easy:'Easy',quality:'Quality',long:'Long',race:'Race'}[x.k]))+'</b><small>'+esc(x.t)+'</small></div><span>'+st+'</span></div>';
+  }).join('');
+  h+='<div class="item"><span>This week</span><b>'+done.toFixed(1)+' of '+wk.tot.toFixed(1)+' mi</b></div>';
+  h+='<button class="btn alt" id="tpreset">Change or end plan</button><p class="rkm">Rows turn green when you log most of the miles that day, outdoors or indoors. General fitness guidance, not medical advice.</p>';
+  el.innerHTML=h;
+}
+function todayWorkout(){
+  const P=S.plan;if(!P)return null;
+  try{const plan=genPlan(P.g,P.w,P.d,P.b),wi=Math.floor((mondayOf(new Date())-mondayOf(new Date(P.s+'T12:00:00')))/(7*864e5));
+  if(wi<0||wi>=P.w)return null;const x=plan[wi].days[(new Date().getDay()+6)%7];return x.mi>0?x:null}catch(e){return null}
+}
+$('#trainbody').onclick=async e=>{
+  const g=e.target.closest('[data-g]'),w=e.target.closest('#tpw [data-w]'),d=e.target.closest('#tpd [data-d]');
+  if(g){tpSel.g=g.dataset.g;renderPlan();return}
+  if(w){tpSel.w=+w.dataset.w;renderPlan();return}
+  if(d){tpSel.d=+d.dataset.d;renderPlan();return}
+  if(e.target.closest('#tpgo')){
+    const b=parseFloat($('#tpb').value);if(!(b>=1&&b<=100)){pop('Enter your weekly miles, 1 to 100');return}
+    tpSel.b=b;S.plan={g:tpSel.g,w:tpSel.w,d:tpSel.d,b:b,s:ymd(mondayOf(new Date())),v:1};tpWeek=null;save();renderPlan();pop('Plan ready');return
+  }
+  if(e.target.closest('#tpprev')){if(tpWeek>0){tpWeek--;renderPlan()}return}
+  if(e.target.closest('#tpnext')){if(tpWeek<S.plan.w-1){tpWeek++;renderPlan()}return}
+  if(e.target.closest('#tpreset')){
+    if(!await uiConfirm('End this plan and pick a new one?','End plan',1))return;
+    S.plan=null;tpWeek=null;save();renderPlan();
+  }
+};
+/* ---- Smart walking ---- */
+let swC=null;
+async function swGet(force){
+  if(!force&&swC&&Date.now()-swC.at<8*60000)return swC;
+  const c=pos||[map.getCenter().lat,map.getCenter().lng];
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[0].toFixed(3)+'&longitude='+c[1].toFixed(3)+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&minutely_15=precipitation&forecast_minutely_15=16&hourly=precipitation_probability&forecast_hours=6&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto'),j=await r.json();
+  swC={at:Date.now(),j:j,c:c};return swC;
+}
+function swAnalyze(j){
+  const off=(j.utc_offset_seconds||0)*1000,now=Date.now(),o={};
+  const cu=j.current||{};o.temp=cu.apparent_temperature!=null?cu.apparent_temperature:cu.temperature_2m;o.wind=cu.wind_speed_10m||0;o.code=cu.weather_code||0;
+  const m=j.minutely_15;
+  if(m&&m.time&&m.precipitation&&m.precipitation.some(x=>x!==null)){
+    const T=m.time.map(t=>Date.parse(t+':00Z')-off),P=m.precipitation;
+    let i0=-1;for(let i=0;i<T.length;i++){if(T[i]+900000>now){i0=i;break}}
+    if(i0>=0){
+      if(P[i0]>=0.1&&T[i0]<=now){o.rainNow=true;let e=-1;for(let i=i0;i<T.length;i++){if(P[i]<0.05){e=i;break}}o.clearIn=e>=0?Math.max(5,Math.round((T[e]-now)/60000)):null}
+      else{for(let i=i0;i<T.length;i++){if(P[i]>=0.1){o.rainIn=Math.max(0,Math.round((T[i]-now)/60000));break}}}
+    }
+  }
+  if(o.rainIn==null&&!o.rainNow&&j.hourly&&j.hourly.precipitation_probability){
+    const hp=j.hourly.precipitation_probability,ht=j.hourly.time.map(t=>Date.parse(t+':00Z')-off);
+    for(let i=0;i<hp.length;i++){if(ht[i]+3600000>now&&hp[i]>=60){o.rainLikely=Math.max(15,Math.round((ht[i]-now)/60000));break}}
+  }
+  return o;
+}
+function avgPaceMin(){const W=realWalks().filter(w=>w.mi>=0.3&&w.mn>0&&!w.man).slice(0,15);if(!W.length)return 20;const mi=W.reduce((a,w)=>a+w.mi,0),mn=W.reduce((a,w)=>a+w.mn,0);return Math.max(8,Math.min(30,mn/mi))}
+function swAdvice(o,c){
+  const tips=[],pace=avgPaceMin();let cap=null,head='Good to go',emo='🟢';
+  const lim=(mins,why)=>{const mi=Math.max(0,r1((mins-10)/pace));cap=cap===null?mi:Math.min(cap,mi);return mi};
+  if(o.rainNow){head='Raining now';emo='🌧️';tips.push(['🌧️','It is raining right now',(o.clearIn?'It should ease in about '+o.clearIn+' min. Wait it out, or ':'')+'do an indoor session and log it in History.'])}
+  else if(o.rainIn!=null&&o.rainIn<=120){
+    const mi=lim(o.rainIn);head='Rain in about '+o.rainIn+' min';emo='🌦️';
+    tips.push(['🌦️','Rain in about '+o.rainIn+' min',mi>=0.3?'Shorten your route to about '+mi.toFixed(1)+' mi and loop close to home so you are back before it starts.':'It is almost here. Skip the outdoor walk, or do a quick lap around the block.'])
+  }else if(o.rainLikely){head='Rain likely later';emo='🌦️';tips.push(['🌦️','Rain likely in about '+fmtIn(o.rainLikely*60000),'Walk sooner rather than later, and keep it close to home.'])}
+  const s=sunTimes(c[0],c[1],new Date()),now=Date.now();
+  if(s&&now>s.rise&&now<s.set&&s.set-now<=5400000){const mins=Math.round((s.set-now)/60000),mi=lim(mins);tips.push(['🌇','Sunset in '+fmtIn(s.set-now),'To finish in daylight, keep it to about '+mi.toFixed(1)+' mi.']);if(head==='Good to go'){head='Sunset soon';emo='🌇'}}
+  else if(s&&(now<s.rise||now>s.set)){tips.push(['🌙','It is dark out','Stick to well-lit streets and wear something bright.']);if(head==='Good to go'){head='Dark out';emo='🌙'}}
+  if(o.wind>=20){tips.push(['💨','Windy at '+Math.round(o.wind)+' mph','Start into the wind so it is at your back on the way home.'])}
+  if(o.temp>=90){tips.push(['🥵','Feels like '+Math.round(o.temp)+'°F','Go early or after sunset, shorten the route, and carry water.']);if(head==='Good to go'){head='Very hot';emo='🥵'}}
+  else if(o.temp<=25){tips.push(['🥶','Feels like '+Math.round(o.temp)+'°F','Layer up and keep it shorter. Cover your ears and hands.']);if(head==='Good to go'){head='Very cold';emo='🥶'}}
+  if(o.code>=95)tips.push(['⛈️','Storms nearby','Skip the outdoor walk until it passes.']);
+  const wk=todayWorkout();
+  if(wk&&cap!==null&&wk.mi>cap+0.2)tips.push(['🏃','Your plan says '+wk.mi.toFixed(1)+' mi today','Do about '+cap.toFixed(1)+' mi now, and finish the rest later or on a treadmill.']);
+  else if(wk)tips.push(['🏃','Today\'s plan: '+wk.mi.toFixed(1)+' mi',wk.t+'.']);
+  if(!tips.length)tips.push(['✅','Nothing in the way','Clear for the next couple of hours. Enjoy the walk.']);
+  return {head:head,emo:emo,tips:tips,cap:cap};
+}
+async function renderSmart(force){
+  const el=$('#smartbody');if(!el)return;
+  if(!PRO){el.innerHTML='<div class="acct">🌦️ Smart walking checks rain, wind, heat and daylight, then tells you when to shorten your route. <button class="lnk" data-upsell="1">Unlock with Pro</button></div>';return}
+  el.innerHTML='<p class="rkm">Checking the sky…</p>';
+  try{
+    const d=await swGet(force),o=swAnalyze(d.j),a=swAdvice(o,d.c);
+    el.innerHTML='<div class="swhead"><i>'+a.emo+'</i><div><b>'+a.head+'</b><small>'+Math.round(o.temp)+'°F feels like · wind '+Math.round(o.wind)+' mph</small></div></div>'
+     +a.tips.map(t=>'<div class="swtip"><i>'+t[0]+'</i><div><b>'+t[1]+'</b><small>'+esc(t[2])+'</small></div></div>').join('')
+     +'<button class="btn alt" id="swref">Refresh</button>'
+     +'<div class="item"><span>Warn me during walks<small style="display:block;color:var(--mut)">A banner when rain is about 45 minutes away</small></span><div class="seg" id="swseg" style="margin:0;width:120px"><button data-sw="1" class="'+(S.sw!==0?'on':'')+'">On</button><button data-sw="0" class="'+(S.sw===0?'on':'')+'">Off</button></div></div>';
+  }catch(e){el.innerHTML='<p class="rkm">Could not load the forecast. Check your connection and try again.</p><button class="btn alt" id="swref">Try again</button>'}
+}
+$('#smartbody').onclick=e=>{
+  if(e.target.closest('#swref')){renderSmart(true);return}
+  const b=e.target.closest('[data-sw]');if(b){S.sw=+b.dataset.sw;save();renderSmart()}
+};
+let swAlertAt=0;
+function swBanner(t){
+  const old=document.getElementById('swbn');if(old)old.remove();
+  const d=document.createElement('div');d.id='swbn';d.setAttribute('role','status');d.innerHTML='<span>'+esc(t)+'</span><button aria-label="Dismiss">✕</button>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),15000);
+}
+async function swWatch(){
+  if(!PRO||S.sw===0||!cur||Date.now()-swAlertAt<40*60000)return;
+  try{const d=await swGet(false),o=swAnalyze(d.j);
+    if(o.rainIn!=null&&o.rainIn<=45){swAlertAt=Date.now();swBanner('🌧️ Rain in about '+o.rainIn+' min. Time to start heading back.')}
+    else if(o.rainNow){swAlertAt=Date.now();swBanner('🌧️ It started raining. Find cover or head home.')}}catch(e){}
+}
+setInterval(swWatch,10*60000);
+/* ---- opening the new sheets ---- */
+function openLedger(){ledM=null;renderLedger();$('#ledgersheet').hidden=false}
+function openTrain(){tpWeek=null;renderPlan();$('#trainsheet').hidden=false}
+function openSmart(){$('#smartsheet').hidden=false;renderSmart(false)}
 </script>
 </body></html>
