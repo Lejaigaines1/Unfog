@@ -321,6 +321,17 @@ html,body{background:var(--card)}
 .swtip{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd)}.swtip i{font-size:24px;font-style:normal}.swtip b{font-size:15px;display:block}
 #swbn{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;right:12px;z-index:2000;background:#1c4fb8;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}#swbn span{flex:1}#swbn button{color:#fff;font-size:16px;padding:4px 8px}
 #wesheet input,#wesheet select{width:100%;min-height:44px;font-size:16px;margin-top:6px}
+.admbars{display:flex;align-items:flex-end;gap:2px;height:64px;margin:4px 0 10px;padding:4px;border-radius:10px;background:rgba(127,127,127,.12)}.admbars i{flex:1;border-radius:2px 2px 0 0;min-width:2px}
+.fst{margin:8px 0 2px}.fst button{padding:6px 4px;font-size:12px;border-radius:10px}
+#postlist.fs-cards .spc,#postlist.fs-walk .spc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+#postlist.fs-cards .spa,#postlist.fs-walk .spa{gap:6px;margin-top:12px;align-items:center}
+#postlist.fs-cards .spa button,#postlist.fs-walk .spa button{background:var(--bd);border-radius:99px;padding:8px 14px;font-size:15px;font-weight:600}
+#postlist.fs-cards .spb,#postlist.fs-walk .spb{font-size:16px;margin-top:12px}
+#postlist.fs-compact .spc{padding:10px 0}#postlist.fs-compact .spb{margin-top:4px;font-size:15px}#postlist.fs-compact .pi{max-height:260px;border-radius:12px;margin-top:8px}#postlist.fs-compact .spa{margin-top:4px;gap:14px}#postlist.fs-compact .spa button{font-size:13px;padding:2px 0}#postlist.fs-compact .pw{margin-top:6px}#postlist.fs-compact .pws{display:none}
+.pws{display:none}#postlist.fs-walk .pws{display:block;margin-top:12px}#postlist.fs-walk .pw{display:none}
+.pws svg{width:100%;height:auto;border-radius:12px;display:block}.pws .pst2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.pws .pst2 div{background:var(--bd);border-radius:12px;padding:8px 12px}.pws .pst2 b{display:block;font-size:20px;font-weight:800;color:var(--tx)}.pws .pst2 span{font-size:12px;color:var(--mut)}
+.stories .ring{border-color:#1D9E75}
+@media(min-width:760px){#feedsheet>div{max-width:720px}}
 </style></head>
 <body>
 <div id="startscr" role="img" aria-label="Unfog"><h1>Unfog</h1><div class="tg">Walk. Clear the fog.</div><div id="fps"></div></div>
@@ -380,6 +391,7 @@ html,body{background:var(--card)}
 <div class="socbar"><button id="sfind" aria-label="Find friends"><i>🔍</i><span>Find friends</span></button><button id="snot" aria-label="Notifications"><i>🔔<b id="snbadge" hidden></b></i><span>Alerts</span></button><button id="smsg" aria-label="Messages"><i>✉️<b id="smbadge" hidden></b></i><span>Messages</span></button><button id="sme" aria-label="My profile"><i>👤</i><span>My profile</span></button><button id="spost" aria-label="New post"><i>＋</i><span>Post</span></button></div>
 <div id="storyrow" class="stories"></div>
 <div class="seg" id="feedseg"><button data-fs="all">Everyone</button><button data-fs="fol">Following</button><button data-fs="act">Activity</button></div>
+<div class="seg fst" id="fstseg" aria-label="Feed style"><button data-st="cards">Cards</button><button data-st="walk">Walk cards</button><button data-st="compact">Compact</button></div>
 <div id="postlist"></div>
 <div id="feedwrap" hidden>
 <p class="rkm" id="feedinfo">What your friends are up to.</p>
@@ -2277,14 +2289,43 @@ async function checkAdmin(){
   if(sb&&user){try{const r=await sb.rpc('is_admin');ADMIN=!r.error&&r.data===true}catch(e){}}
   const b=$('#adminbtn');if(b)b.hidden=!ADMIN;
 }
+function admBars(arr,col){
+  const mx=Math.max(1,...arr.map(x=>x.n));
+  return '<div class="admbars">'+arr.map(x=>'<i title="'+esc(String(x.d).slice(5)+': '+x.n)+'" style="height:'+Math.max(2,Math.round(x.n/mx*100))+'%;background:'+col+'"></i>').join('')+'</div>';
+}
+function admInsights(g){
+  if(!g)return '<p class="rkm">Run SQL batch 15 (Owner insights) in Supabase to see the detailed numbers here.</p>';
+  const n=v=>Number(v||0),f=v=>n(v).toLocaleString(),pc=(a,b)=>b>0?Math.round(a/b*100)+'%':'–',m$=v=>'$'+n(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const tile=(v,l)=>'<div><b>'+esc(String(v))+'</b><span>'+l+'</span></div>';
+  const pm=n(g.prices&&g.prices.month)||9.99,py=n(g.prices&&g.prices.year)||79.99;
+  const gross=pm*n(g.pro_month)+py/12*n(g.pro_year),net=gross*0.85;
+  const diff=n(g.new7)-n(g.prev7),trend=diff>0?'▲ '+diff+' vs last week':diff<0?'▼ '+(-diff)+' vs last week':'same as last week';
+  const sg=g.signups||[],sn=sg.reduce((a,x)=>a+x.n,0);
+  const conv=pc(n(g.pro_ever),n(g.users));
+  const lost=n(g.pro_ended30),churn=n(g.pro_now)+lost>0?Math.round(lost/(n(g.pro_now)+lost)*100)+'%':'–';
+  let h='<h3>Growth</h3><div class="sgrid">'+tile(f(g.users),'users')+tile(f(g.new_today),'joined today')+tile(f(g.new7),'joined 7 days')+tile(f(g.new30),'joined 30 days')+'</div>'
+   +'<p class="rkm">'+trend+'. Sign-ups per day, last 30 days ('+sn+' total):</p>'+admBars(sg,'#2f9e6e')
+   +'<h3>Activity</h3><div class="sgrid">'+tile(f(g.dau),'active today')+tile(f(g.wau),'active 7 days')+tile(f(g.mau),'active 30 days')+tile(pc(n(g.wau),n(g.users)),'weekly active')+tile(pc(n(g.walked),n(g.users)),'ever walked')+tile(pc(n(g.ret_kept),n(g.ret_base)),'still active (joined 8-30 days ago)')+'</div>'
+   +'<p class="rkm">Last seen per day, last 14 days:</p>'+admBars(g.seen||[],'#3b82c4')
+   +'<p class="rkm">All users together: '+f(g.total_miles)+' miles, '+f(g.total_blocks)+' blocks cleared, '+f(g.week_miles)+' miles this week.</p>'
+   +'<h3>Pro and money</h3><div class="sgrid">'+tile(f(g.pro_now),'Pro members')+tile(f(g.pro_trial),'in free trial')+tile(f(g.pro_new7),'new this week')+tile(f(g.pro_canceling),'ending soon')+tile(m$(gross),'per month (gross)')+tile(m$(net),'per month after 15% store cut')+'</div>'
+   +'<p class="rkm">'+f(g.pro_month)+' monthly, '+f(g.pro_year)+' yearly. Free to Pro: '+conv+' of all users have ever subscribed. Ended in the last 30 days: '+f(lost)+' (churn about '+churn+'). Prices used: '+m$(pm)+' a month, '+m$(py)+' a year. Estimates only; the Stripe dashboard and App Store Connect have the real payouts.</p>'
+   +'<h3>How people use Unfog (7 days)</h3><div class="sgrid">'+tile(f(g.posts7),'posts')+tile(f(g.stories7),'stories')+tile(f(g.likes7),'likes')+tile(f(g.comments7),'comments')+tile(f(g.messages7),'messages')+tile(f(g.snaps7),'snaps')+tile(f(g.ai_users7),'AI coach users')+tile(f(g.ai_msgs7),'AI coach messages')+tile(f(g.follows),'follows in total')+tile(f(g.groups),'fog groups')+'</div>'
+   +'<p class="rkm">Snaps live right now: '+f(g.snaps_live)+'. AI coach messages cost you money, so watch that number against Pro revenue.</p>'
+   +'<h3>Creators</h3>'+((g.creators||[]).length?(g.creators).map(x=>'<div class="item"><span><b>'+esc(x.name)+'</b><small>code '+esc(x.code)+(x.active?'':' · paused')+' · '+f(x.signups)+' sign-ups · '+f(x.pro)+' Pro</small></span></div>').join('')+'<p class="rkm">'+f(g.ref_total)+' sign-ups came from creator codes in total.</p>':'<p class="rkm">No creators yet.</p>')
+   +'<h3>Top walkers this week</h3>'+((g.top_week||[]).length?g.top_week.map((x,i)=>'<div class="item"><span><b>'+(i+1)+'. '+esc(x.display_name||'Walker')+'</b><small>'+n(x.mi)+' mi · '+f(x.blocks)+' blocks</small></span></div>').join(''):'<p class="rkm">No walks this week yet.</p>')
+   +'<h3>Newest people</h3>'+((g.newest||[]).length?g.newest.map(x=>'<div class="item"><span><b>'+esc(x.name)+'</b><small>joined '+esc(String(x.created_at).slice(0,10))+' · '+(x.played?n(x.miles)+' mi walked':'has not opened the map yet')+'</small></span></div>').join(''):'')
+   +'<h3>Safety</h3><div class="sgrid">'+tile(f(g.reports7),'reports this week')+tile(f(g.reports_open),'reports in total')+tile(f(g.flagged),'flagged users')+tile(f(g.banned),'banned users')+tile(f(g.errors7),'app errors 7 days')+tile(f(g.feedback7),'feedback 7 days')+'</div>';
+  return h;
+}
 async function openAdmin(){
   $('#listsheet').hidden=true;$('#adminsheet').hidden=false;
   const box=$('#adminbody');box.innerHTML='<p class="rkm">Loading…</p>';
   try{
-    const r=await sb.rpc('admin_overview');if(r.error)throw r.error;
+    const r=await sb.rpc('admin_overview');if(r.error)throw r.error;let ins=null;try{const q=await sb.rpc('admin_insights');if(!q.error)ins=q.data}catch(e){}
     const d=r.data||{},n=v=>String(v==null?0:v),dt=s=>s?String(s).slice(0,10):'–';
     const tiles=[[n(d.users),'users'],[n(d.new7),'new this week'],[n(d.active7),'active this week'],[n(d.pro_active),'Pro members'],['$'+Number(d.mrr||0).toFixed(2),'est. per month'],[n(d.pro_canceling),'ending soon']];
-    box.innerHTML='<div class="sgrid">'+tiles.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'
+    box.innerHTML=(ins?admInsights(ins)+'<h3>Overview</h3>':'')+(ins?'':'<p class="rkm">Run SQL batch 15 (Owner insights) in Supabase to see growth, retention and usage charts here.</p>')+'<div class="sgrid">'+tiles.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'
      +'<p class="rkm">Pro plans: '+n(d.pro_month)+' monthly, '+n(d.pro_year)+' yearly. Money is estimated from subscriptions, before Stripe and store fees. For actual payouts see the Stripe dashboard.</p>'
      +'<h3>Pro subscribers</h3>'+((d.subs||[]).length?d.subs.map(x=>'<div class="item"><span><b>'+esc(x.display_name||x.email||'Member')+'</b><small>'+esc(x.email||'')+' · '+esc(x.plan||'?')+' · '+esc(x.status||'')+(x.cancel_at_period_end?' · ends ':' · renews ')+esc(dt(x.current_period_end))+'</small></span></div>').join(''):'<p class="rkm">No subscribers yet.</p>')
      +'<h3>Feedback</h3>'+((d.feedback||[]).length?d.feedback.map(x=>'<div class="rvi"><b>'+esc(x.kind||'')+'</b> <span class="rkm">'+esc(dt(x.created_at))+(x.email?' · '+esc(x.email):'')+'</span><div style="margin-top:4px">'+esc(x.message||'')+'</div></div>').join(''):'<p class="rkm">No feedback yet.</p>')
@@ -2729,10 +2770,18 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const t=b.da
 
 let fsMode='all',lastPostId=null,feedOffs=0,feedSeed='';
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+function walkStrip(a){
+  let x=(+a.id||1)*2654435761%4294967296;const r=()=>(x=(x*1664525+1013904223)%4294967296)/4294967296;
+  const pts=[];for(let i=0;i<6;i++)pts.push([20+i*56+r()*14,25+r()*70]);
+  let d='M'+pts[0].join(' ');for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],mx=(p[0]+q[0])/2;d+=' C'+mx.toFixed(1)+' '+p[1].toFixed(1)+' '+mx.toFixed(1)+' '+q[1].toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
+  const e=pts[pts.length-1];
+  return '<div class="pws"><svg viewBox="0 0 340 120" role="img" aria-label="Cleared fog from this walk"><rect width="340" height="120" fill="#2c2c2c"/><path d="'+d+'" stroke="#9FE1CB" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="'+d+'" stroke="#5DCAA5" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="6" fill="#FAC775"/></svg><div class="pst2"><div><b>'+(+a.walk_mi).toFixed(2)+' mi</b><span>distance</span></div><div><b>'+(a.walk_blocks||0)+'</b><span>new blocks cleared</span></div></div></div>';
+}
 function postCard(a){
   let h='<article class="spc" data-p="'+a.id+'" data-u="'+a.user_id+'"><div class="ph"><button class="phu" data-pu="'+a.user_id+'" data-n="'+esc(a.display_name)+'">'+avatar(a.display_name,38,a.user_id)+'<span><b>'+esc(a.display_name)+'</b><small>'+(a.team?'<em class="tmb">Unfog team</em> · ':'')+(a.handle?'@'+esc(a.handle)+' · ':'')+timeAgo(a.created_at)+'</small></span></button><button class="pmore" data-pm="'+a.id+'" aria-label="More">⋯</button></div>';
   if(a.body)h+='<p class="spb">'+linkify(a.body)+'</p>';
   if(a.photo_path)h+='<img class="pi" loading="lazy" alt="Photo" src="'+esc(pubUrl(a.photo_path))+'" data-ph="'+esc(a.photo_path)+'">';
+  if(a.walk_mi!==null&&a.walk_mi!==undefined)h+=walkStrip(a);
   if(a.walk_mi!==null&&a.walk_mi!==undefined)h+='<div class="pw">🚶 '+(+a.walk_mi).toFixed(2)+' mi'+(a.walk_blocks?' · '+a.walk_blocks+' new blocks':'')+'</div>';
   return h+'<div class="spa"><button data-lk="'+a.id+'" data-h="'+(a.likes<0?1:0)+'">'+(a.liked?'❤️':'🤍')+' <span>'+(a.likes<0?'':fmtN(a.likes))+'</span></button><button data-cm="'+a.id+'">💬 '+(a.comments<0?'':fmtN(a.comments))+'</button>'+(a.views>=0?'<span class="spv">👁 '+fmtN(a.views)+'</span>':'')+'</div></article>';
 }
@@ -2763,9 +2812,13 @@ const seenV=new Set();let vq=[],vtm=null;
 async function flushViews(){const ids=vq.splice(0,50);if(ids.length&&sb&&user){try{await sb.rpc('record_views',{ids})}catch(e){}}}
 const vio=('IntersectionObserver' in window)?new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;const id=+en.target.dataset.p;vio.unobserve(en.target);if(!user||en.target.dataset.u===user.id||seenV.has(id))return;seenV.add(id);vq.push(id);clearTimeout(vtm);vtm=setTimeout(flushViews,1500)})},{threshold:.6}):null;
 function watchViews(root){if(vio)root.querySelectorAll('.spc').forEach(el=>vio.observe(el))}
+let feedSt='walk';try{const v=localStorage.getItem('uf_fst');if(/^(cards|walk|compact)$/.test(v))feedSt=v}catch(e){}
+function applyFeedSt(){const L=$('#postlist');if(!L)return;L.classList.remove('fs-cards','fs-walk','fs-compact');L.classList.add('fs-'+feedSt);document.querySelectorAll('#fstseg button').forEach(b=>b.classList.toggle('on',b.dataset.st===feedSt))}
+$('#fstseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedSt=b.dataset.st;try{localStorage.setItem('uf_fst',feedSt)}catch(x){}applyFeedSt()};
 async function renderHome(){
+  applyFeedSt();
   document.querySelectorAll('#feedseg button').forEach(b=>b.classList.toggle('on',b.dataset.fs===fsMode));
-  $('#feedwrap').hidden=fsMode!=='act';$('#postlist').hidden=fsMode==='act';$('#storyrow').hidden=fsMode==='act';
+  $('#feedwrap').hidden=fsMode!=='act';$('#postlist').hidden=fsMode==='act';$('#storyrow').hidden=fsMode==='act';$('#fstseg').hidden=fsMode==='act';
   if(!sb||!user){needSignIn($('#postlist'));$('#postlist').hidden=false;$('#feedwrap').hidden=true;$('#storyrow').hidden=true;return}
   pollUnread();pollNots();
   if(fsMode==='act'){renderFeed();return}
